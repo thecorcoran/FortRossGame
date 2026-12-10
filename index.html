@@ -299,6 +299,7 @@
   <div class="status-group">
     <span class="era-badge" id="era-label">Era I: The Landing (1812)</span>
     <span class="weather-badge" id="weather-label">☀️ Clear Coast</span>
+    <span class="res-pill hide-sm" id="victory-label" title="Victory Paths: Rivals Remaining | Trade Silver (Goal: 1200 in Era IV) | Allies (Goal: 2 in Era IV)">🏆 3 Rivals • 120/1200S • 0/2 Allies</span>
     <button class="top-btn" id="btn-era">Advance Era</button>
     <button class="top-btn" id="btn-diplo">Diplomacy</button>
     <button class="top-btn" id="btn-pause">⏸ Pause</button>
@@ -473,94 +474,131 @@
 
   const BUILDING_DEFS = {
     hq: {
-      name: 'Command House', short: 'HQ', era: 1, hp: 900, radius: 1.6,
+      name: 'Command House', short: 'HQ', era: 1, hp: 900, radius: 1.6, sight: 11,
       cost: { timber: 300, food: 0, pelts: 0, silver: 100 },
       supplyRadius: 15, popBonus: 12, trainable: ['worker', 'scout'],
       sprite: 'hq', buildTime: 18, landOnly: true
     },
     warehouse: {
-      name: 'Magazin (Storehouse)', short: 'Magazin', era: 1, hp: 450, radius: 1.2,
+      name: 'Magazin (Storehouse)', short: 'Magazin', era: 1, hp: 450, radius: 1.2, sight: 8,
       cost: { timber: 110, food: 0, pelts: 0, silver: 0 },
       supplyRadius: 13, popBonus: 6, trainable: [],
       sprite: 'warehouse', buildTime: 9, landOnly: true
     },
     blockhouse: {
-      name: 'Octagonal Blockhouse', short: 'Blockhouse', era: 1, hp: 620, radius: 1.15,
+      name: 'Octagonal Blockhouse', short: 'Blockhouse', era: 1, hp: 620, radius: 1.15, sight: 10,
       cost: { timber: 130, food: 0, pelts: 0, silver: 35 },
-      supplyRadius: 8, popBonus: 4, attack: 16, range: 8.5, attackCd: 1.35, gunpowder: true,
-      trainable: ['musketeer', 'bowman', 'lancer'],
+      supplyRadius: 8, popBonus: 4, attack: 16, range: 8.5, attackCd: 1.35, gunpowder: true, splash: 1.5,
+      trainable: ['musketeer', 'bowman', 'lancer', 'cannon', 'stalker', 'raider', 'vaquero'],
       sprite: 'blockhouse', buildTime: 11, landOnly: true
     },
     farm: {
-      name: 'Rancho / Farm', short: 'Farm', era: 1, hp: 300, radius: 1.25,
+      name: 'Rancho / Farm', short: 'Farm', era: 1, hp: 300, radius: 1.25, sight: 6,
       cost: { timber: 85, food: 0, pelts: 0, silver: 0 },
       passiveFood: 3.2, popBonus: 4, trainable: [],
       sprite: 'farm', buildTime: 8, landOnly: true
     },
     shipyard: {
-      name: 'Cove Shipyard', short: 'Shipyard', era: 1, hp: 520, radius: 1.4,
+      name: 'Cove Shipyard', short: 'Shipyard', era: 1, hp: 520, radius: 1.4, sight: 9,
       cost: { timber: 150, food: 0, pelts: 0, silver: 30 },
       supplyRadius: 9, popBonus: 4,
-      trainable: ['baidarka', 'sloop', 'brig'],
+      trainable: ['baidarka', 'sloop', 'brig', 'raider'],
       sprite: 'shipyard', buildTime: 12, coastalOnly: true
     },
     chapel: {
-      name: 'Chapel / Council Lodge', short: 'Chapel', era: 2, hp: 550, radius: 1.25,
+      name: 'Chapel / Council Lodge', short: 'Chapel', era: 2, hp: 550, radius: 1.25, sight: 9,
       cost: { timber: 160, food: 40, pelts: 20, silver: 60 },
       supplyRadius: 12, popBonus: 8, passiveSilver: 2.0, trainable: [],
       sprite: 'chapel', buildTime: 14, landOnly: true
     },
     windmill: {
-      name: 'Bluff Windmill', short: 'Windmill', era: 2, hp: 360, radius: 1.1,
+      name: 'Bluff Windmill', short: 'Windmill', era: 2, hp: 360, radius: 1.1, sight: 8,
       cost: { timber: 120, food: 0, pelts: 0, silver: 40 },
       passiveFood: 5.5, popBonus: 5, trainable: [],
       sprite: 'windmill', buildTime: 10, landOnly: true
     },
     wall: {
-      name: 'Redwood Stockade', short: 'Stockade', era: 1, hp: 500, radius: 0.75,
+      name: 'Redwood Stockade', short: 'Stockade', era: 1, hp: 500, radius: 0.75, sight: 5,
       cost: { timber: 30, food: 0, pelts: 0, silver: 0 },
       trainable: [], sprite: 'wall', buildTime: 4, landOnly: true
+    },
+    gate: {
+      name: 'Stockade Gate', short: 'Gate', era: 1, hp: 460, radius: 0.85, sight: 5,
+      cost: { timber: 45, food: 0, pelts: 0, silver: 10 },
+      isGate: true, trainable: [], sprite: 'gate', buildTime: 5, landOnly: true
     }
   };
 
   const UNIT_DEFS = {
     worker: {
       name: 'Settler / Worker', era: 1, hp: 70, speed: 3.1, attack: 6, range: 1.2, attackCd: 1.2,
+      sight: 6.5, trainTime: 5, melee: true,
       cost: { timber: 0, food: 50, pelts: 0, silver: 0 },
       canGather: true, canBuild: true, naval: false, gunpowder: false, sprite: 'worker'
     },
     scout: {
       name: 'Coastal Scout', era: 1, hp: 85, speed: 4.5, attack: 9, range: 2.0, attackCd: 1.0,
+      sight: 11, trainTime: 4.5,
       cost: { timber: 15, food: 55, pelts: 0, silver: 0 },
-      sight: 11, naval: false, gunpowder: false, sprite: 'scout'
+      naval: false, gunpowder: false, sprite: 'scout'
     },
     bowman: {
       name: 'Redwood Bowman', era: 1, hp: 90, speed: 3.6, attack: 14, range: 6.2, attackCd: 1.15,
+      sight: 8, trainTime: 6, role: 'ranged',
       cost: { timber: 35, food: 55, pelts: 0, silver: 0 },
       naval: false, gunpowder: false, sprite: 'bowman'
     },
     musketeer: {
       name: 'Presidio Musketeer', era: 2, hp: 110, speed: 3.0, attack: 22, range: 6.8, attackCd: 1.65,
+      sight: 8, trainTime: 7.5, role: 'ranged',
       cost: { timber: 20, food: 65, pelts: 0, silver: 35 },
       naval: false, gunpowder: true, sprite: 'musketeer'
     },
     lancer: {
       name: 'Mounted Lancer', era: 2, hp: 155, speed: 4.9, attack: 20, range: 1.5, attackCd: 1.05,
+      sight: 8.5, trainTime: 8, melee: true, role: 'cavalry',
       cost: { timber: 0, food: 95, pelts: 0, silver: 40 },
       naval: false, gunpowder: false, sprite: 'lancer'
     },
+    cannon: {
+      name: 'Russian Field Cannon', era: 2, hp: 140, speed: 2.1, attack: 34, range: 9.2, attackCd: 2.3,
+      sight: 9, trainTime: 10, factionOnly: 'russia', splash: 1.8, siegeBonus: 1.8,
+      cost: { timber: 75, food: 35, pelts: 0, silver: 65 },
+      naval: false, gunpowder: true, sprite: 'cannon'
+    },
+    stalker: {
+      name: 'Kashaya Redwood Stalker', era: 2, hp: 115, speed: 4.4, attack: 19, range: 6.8, attackCd: 0.95,
+      sight: 10, trainTime: 7, factionOnly: 'kashaya', role: 'ranged', hillBonus: 1.4,
+      cost: { timber: 40, food: 65, pelts: 15, silver: 20 },
+      naval: false, gunpowder: false, sprite: 'stalker'
+    },
+    raider: {
+      name: 'Unangan Amphibious Raider', era: 2, hp: 130, speed: 4.5, attack: 17, range: 5.0, attackCd: 1.0,
+      sight: 9.5, trainTime: 7, factionOnly: 'unangan', amphibious: true,
+      cost: { timber: 45, food: 55, pelts: 20, silver: 25 },
+      naval: false, gunpowder: false, sprite: 'raider'
+    },
+    vaquero: {
+      name: 'Alta California Vaquero', era: 2, hp: 175, speed: 5.5, attack: 23, range: 1.6, attackCd: 0.95,
+      sight: 9.5, trainTime: 8, factionOnly: 'california', melee: true, role: 'cavalry',
+      cost: { timber: 0, food: 100, pelts: 0, silver: 50 },
+      naval: false, gunpowder: false, sprite: 'vaquero'
+    },
     baidarka: {
       name: 'Baidarka Kayak', era: 1, hp: 95, speed: 4.6, attack: 11, range: 4.5, attackCd: 1.1,
+      sight: 8.5, trainTime: 6,
       cost: { timber: 45, food: 35, pelts: 10, silver: 0 },
       canGatherSea: true, naval: true, smallBoat: true, gunpowder: false, sprite: 'baidarka'
     },
     sloop: {
       name: 'Trade & Supply Sloop', era: 2, hp: 220, speed: 3.7, attack: 14, range: 6.0, attackCd: 1.5,
+      sight: 9.5, trainTime: 10, role: 'heavy',
       cost: { timber: 120, food: 40, pelts: 0, silver: 55 },
       supplyRadius: 10, canTrade: true, naval: true, gunpowder: true, sprite: 'sloop'
     },
     brig: {
       name: 'Armed Fort Ross Brig', era: 3, hp: 460, speed: 3.1, attack: 34, range: 8.8, attackCd: 2.1,
+      sight: 10.5, trainTime: 14, role: 'heavy', siegeBonus: 1.65, splash: 1.4,
       cost: { timber: 240, food: 80, pelts: 20, silver: 130 },
       supplyRadius: 11, naval: true, gunpowder: true, sprite: 'brig'
     }
@@ -631,6 +669,13 @@
         gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
         osc.start(now); osc.stop(now + 0.46);
+      } else if (type === 'alert') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(520, now + 0.09);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.24);
       }
     }
   };
@@ -843,40 +888,74 @@
             if (z === 8) { g.fillStyle = color; g.fillRect(5, 5, 6, 6); }
           }));
         }
+      } else if (type === 'gate') {
+        for (let z = 0; z < 10; z++) {
+          slices.push(makeSlice(18, (g) => {
+            if (z < 7) {
+              // Twin timber gateposts with open central passage
+              g.fillStyle = z % 2 ? '#754e30' : '#5e3d24';
+              g.fillRect(2, 5, 4, 8);
+              g.fillRect(12, 5, 4, 8);
+              if (z === 2 || z === 5) { g.fillStyle = '#3c2a1b'; g.fillRect(6, 8, 6, 2); }
+            } else {
+              // Overhead crossbar & banner
+              g.fillStyle = '#6b4528'; g.fillRect(2, 6, 14, 6);
+              if (z === 9) { g.fillStyle = color; g.fillRect(6, 7, 6, 4); g.fillStyle = accent; g.fillRect(8, 8, 2, 2); }
+            }
+          }));
+        }
       }
       return slices;
     }
 
     function makeFactionUnit(type, color, accent) {
       const slices = [];
-      if (type === 'worker' || type === 'scout' || type === 'bowman' || type === 'musketeer') {
+      if (type === 'worker' || type === 'scout' || type === 'bowman' || type === 'musketeer' || type === 'stalker' || type === 'raider') {
         for (let z = 0; z < 8; z++) {
           slices.push(makeSlice(14, (g) => {
             if (z < 2) {
-              g.fillStyle = '#33251b'; g.fillRect(5, 5, 4, 4);
+              g.fillStyle = type === 'raider' ? '#bfa67a' : '#33251b';
+              g.fillRect(type === 'raider' ? 3 : 5, 5, type === 'raider' ? 8 : 4, 4);
             } else if (z < 5) {
-              g.fillStyle = color; g.fillRect(4, 4, 6, 6);
+              g.fillStyle = type === 'stalker' ? '#2e5734' : color; g.fillRect(4, 4, 6, 6);
               if (type === 'musketeer') { g.fillStyle = '#3c3c3c'; g.fillRect(10, 6, 3, 1); }
-              if (type === 'bowman') { g.fillStyle = '#c49654'; g.fillRect(10, 4, 1, 6); }
+              if (type === 'bowman' || type === 'stalker') { g.fillStyle = '#c49654'; g.fillRect(10, 4, 1, 6); }
               if (type === 'worker') { g.fillStyle = '#b0895a'; g.fillRect(10, 5, 2, 2); }
+              if (type === 'raider') { g.fillStyle = '#d9c8a9'; g.fillRect(10, 6, 3, 1); }
             } else if (z < 7) {
               g.fillStyle = '#e5bc96'; g.fillRect(5, 5, 4, 4);
             } else {
-              g.fillStyle = type === 'musketeer' ? '#1e242b' : accent;
+              g.fillStyle = type === 'musketeer' ? '#1e242b' : (type === 'stalker' ? '#4a7a47' : accent);
               g.fillRect(4, 4, 6, 6);
             }
           }));
         }
-      } else if (type === 'lancer') {
+      } else if (type === 'lancer' || type === 'vaquero') {
         for (let z = 0; z < 10; z++) {
           slices.push(makeSlice(18, (g) => {
             if (z < 5) {
-              g.fillStyle = '#6e4526'; g.fillRect(4, 6, 10, 6);
+              g.fillStyle = type === 'vaquero' ? '#8c5a32' : '#6e4526'; g.fillRect(4, 6, 10, 6);
             } else if (z < 8) {
               g.fillStyle = color; g.fillRect(6, 6, 5, 6);
-              g.fillStyle = '#d9c8a9'; g.fillRect(11, 8, 6, 1);
+              g.fillStyle = type === 'vaquero' ? '#f0c451' : '#d9c8a9'; g.fillRect(11, 8, 6, 1);
             } else {
-              g.fillStyle = accent; g.fillRect(7, 7, 4, 4);
+              g.fillStyle = accent; g.fillRect(type === 'vaquero' ? 6 : 7, type === 'vaquero' ? 6 : 7, type === 'vaquero' ? 6 : 4, type === 'vaquero' ? 6 : 4);
+            }
+          }));
+        }
+      } else if (type === 'cannon') {
+        for (let z = 0; z < 8; z++) {
+          slices.push(makeSlice(18, (g) => {
+            if (z < 4) {
+              // Carriage & wheels
+              g.fillStyle = '#5c3c22'; g.fillRect(4, 6, 9, 6);
+              g.fillStyle = '#2c221b'; g.fillRect(6, 4, 4, 2); g.fillRect(6, 12, 4, 2);
+            } else if (z < 7) {
+              // Brass/iron barrel
+              g.fillStyle = '#33363b'; g.fillRect(5, 7, 11, 4);
+              g.fillStyle = '#d4a64a'; g.fillRect(13, 7, 3, 4);
+            } else {
+              g.fillStyle = color; g.fillRect(4, 7, 3, 4);
             }
           }));
         }
@@ -965,12 +1044,27 @@
     units: [],
     projectiles: [],
     particles: [],
+    ripples: [],
+    pings: [],
     selectedIds: new Set(),
+    controlGroups: {},
+    lastGroupKey: { key: null, time: 0 },
+    lastClick: { time: 0, entityId: null },
+    lastAlertTime: -10,
+    allyAidTimer: 0,
+    otterRegenTimer: 0,
+    giftCooldowns: {},
+    giftCounts: {},
     activeTab: 'build',
     buildMode: null, // building key or null
+    attackMoveMode: false,
     dragBox: null,
     panDrag: null,
     mouse: { x: 0, y: 0, wx: 0, wy: 0 },
+    blockGrid: new Int32Array(MAP_SIZE * MAP_SIZE), // 0 = open, >0 = building id blocking land tile
+    seaBlockGrid: new Uint8Array(MAP_SIZE * MAP_SIZE), // 1 = sea stack blocking water tile
+    fogState: new Uint8Array(MAP_SIZE * MAP_SIZE), // 0 = unexplored, 1 = explored, 2 = visible
+    fogTimer: 0,
     nextId: 1
   };
 
@@ -1052,6 +1146,295 @@
 
   function isWater(t) { return t.type === TERRAIN.DEEP_WATER || t.type === TERRAIN.SHALLOW_WATER; }
 
+  // =========================================================================
+  // 4B. OBSTACLE GRID, A* PATHFINDING & FOG OF WAR
+  // =========================================================================
+  function rebuildObstacleGrid() {
+    state.blockGrid.fill(0);
+    state.seaBlockGrid.fill(0);
+    for (const p of state.props) {
+      if (p.kind === 'seastack') {
+        const ix = Math.floor(p.x), iy = Math.floor(p.y);
+        if (ix >= 0 && iy >= 0 && ix < MAP_SIZE && iy < MAP_SIZE) {
+          state.seaBlockGrid[iy * MAP_SIZE + ix] = 1;
+        }
+      }
+    }
+    for (const b of state.buildings) {
+      const def = BUILDING_DEFS[b.type];
+      const rad = b.type === 'wall' ? 0.65 : def.radius * 0.78;
+      const minX = Math.max(0, Math.floor(b.x - rad));
+      const maxX = Math.min(MAP_SIZE - 1, Math.floor(b.x + rad));
+      const minY = Math.max(0, Math.floor(b.y - rad));
+      const maxY = Math.min(MAP_SIZE - 1, Math.floor(b.y + rad));
+      for (let ty = minY; ty <= maxY; ty++) {
+        for (let tx = minX; tx <= maxX; tx++) {
+          if (Math.hypot(tx + 0.5 - b.x, ty + 0.5 - b.y) <= rad + 0.25) {
+            state.blockGrid[ty * MAP_SIZE + tx] = b.id;
+          }
+        }
+      }
+      const cx = Math.floor(b.x), cy = Math.floor(b.y);
+      if (cx >= 0 && cy >= 0 && cx < MAP_SIZE && cy < MAP_SIZE) {
+        state.blockGrid[cy * MAP_SIZE + cx] = b.id;
+      }
+    }
+  }
+
+  function isTilePassable(ix, iy, naval, ignoreBuildingId = 0, unitFaction = null, amphibious = false) {
+    if (ix < 0 || iy < 0 || ix >= MAP_SIZE || iy >= MAP_SIZE) return false;
+    const t = state.map[iy][ix];
+    const water = isWater(t);
+    if (amphibious) {
+      if (water) return state.seaBlockGrid[iy * MAP_SIZE + ix] === 0;
+    } else if (naval) {
+      if (!water) return false;
+      return state.seaBlockGrid[iy * MAP_SIZE + ix] === 0;
+    } else {
+      if (water) return false;
+    }
+    const blk = state.blockGrid[iy * MAP_SIZE + ix];
+    if (blk === 0 || blk === ignoreBuildingId) return true;
+    // Stockade Gates are passable by allied units
+    if (unitFaction) {
+      const b = state.buildings.find(x => x.id === blk);
+      if (b && BUILDING_DEFS[b.type].isGate && isAllied(unitFaction, b.faction)) return true;
+    }
+    return false;
+  }
+
+  function isWorldPassable(wx, wy, naval, ignoreBuildingId = 0, unitFaction = null, amphibious = false) {
+    return isTilePassable(Math.floor(wx), Math.floor(wy), naval, ignoreBuildingId, unitFaction, amphibious);
+  }
+
+  function findNearestPassableTile(gx, gy, naval, ignoreBuildingId = 0, maxR = 6, unitFaction = null, amphibious = false) {
+    const ix = Math.max(0, Math.min(MAP_SIZE - 1, Math.floor(gx)));
+    const iy = Math.max(0, Math.min(MAP_SIZE - 1, Math.floor(gy)));
+    if (isTilePassable(ix, iy, naval, ignoreBuildingId, unitFaction, amphibious)) return { ix, iy };
+    let best = null, bestD = Infinity;
+    for (let r = 1; r <= maxR; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const nx = ix + dx, ny = iy + dy;
+          if (isTilePassable(nx, ny, naval, ignoreBuildingId, unitFaction, amphibious)) {
+            const d = Math.hypot(nx + 0.5 - gx, ny + 0.5 - gy);
+            if (d < bestD) { bestD = d; best = { ix: nx, iy: ny }; }
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  const _astarG = new Float32Array(MAP_SIZE * MAP_SIZE);
+  const _astarParent = new Int32Array(MAP_SIZE * MAP_SIZE);
+  const _astarClosed = new Uint8Array(MAP_SIZE * MAP_SIZE);
+  const _astarDirs = [
+    [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+    [1, 1, 1.4142], [-1, 1, 1.4142], [1, -1, 1.4142], [-1, -1, 1.4142]
+  ];
+
+  function findPath(sx, sy, gx, gy, naval, ignoreBuildingId = 0, unitFaction = null, amphibious = false) {
+    const startX = Math.max(0, Math.min(MAP_SIZE - 1, Math.floor(sx)));
+    const startY = Math.max(0, Math.min(MAP_SIZE - 1, Math.floor(sy)));
+    const goalTile = findNearestPassableTile(gx, gy, naval, ignoreBuildingId, 6, unitFaction, amphibious);
+    if (!goalTile) return [];
+    const goalX = goalTile.ix, goalY = goalTile.iy;
+    const startIdx = startY * MAP_SIZE + startX;
+    const goalIdx = goalY * MAP_SIZE + goalX;
+    if (startIdx === goalIdx) {
+      return isWorldPassable(gx, gy, naval, ignoreBuildingId, unitFaction, amphibious)
+        ? [{ x: gx, y: gy }]
+        : [{ x: goalX + 0.5, y: goalY + 0.5 }];
+    }
+
+    _astarG.fill(1e9);
+    _astarParent.fill(-1);
+    _astarClosed.fill(0);
+
+    // Binary min-heap of [fScore, tileIdx]
+    const heapF = [];
+    const heapI = [];
+    const pushHeap = (f, idx) => {
+      let i = heapF.length;
+      heapF.push(f); heapI.push(idx);
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= heapF[i]) break;
+        const tf = heapF[p]; heapF[p] = heapF[i]; heapF[i] = tf;
+        const ti = heapI[p]; heapI[p] = heapI[i]; heapI[i] = ti;
+        i = p;
+      }
+    };
+    const popHeap = () => {
+      const top = heapI[0];
+      const lf = heapF.pop(), li = heapI.pop();
+      if (heapF.length > 0) {
+        heapF[0] = lf; heapI[0] = li;
+        let i = 0, n = heapF.length;
+        while (true) {
+          let l = (i << 1) + 1, r = l + 1, s = i;
+          if (l < n && heapF[l] < heapF[s]) s = l;
+          if (r < n && heapF[r] < heapF[s]) s = r;
+          if (s === i) break;
+          const tf = heapF[i]; heapF[i] = heapF[s]; heapF[s] = tf;
+          const ti = heapI[i]; heapI[i] = heapI[s]; heapI[s] = ti;
+          i = s;
+        }
+      }
+      return top;
+    };
+
+    const h = (x, y) => {
+      const dx = Math.abs(x - goalX), dy = Math.abs(y - goalY);
+      return (dx + dy) + (1.4142 - 2) * Math.min(dx, dy);
+    };
+
+    _astarG[startIdx] = 0;
+    pushHeap(h(startX, startY), startIdx);
+
+    let bestIdx = startIdx;
+    let bestH = h(startX, startY);
+    let expanded = 0;
+    const maxExpand = 1400;
+
+    while (heapF.length > 0 && expanded < maxExpand) {
+      const cur = popHeap();
+      if (_astarClosed[cur]) continue;
+      _astarClosed[cur] = 1;
+      expanded++;
+
+      if (cur === goalIdx) { bestIdx = goalIdx; break; }
+      const cx = cur % MAP_SIZE, cy = (cur / MAP_SIZE) | 0;
+      const curH = h(cx, cy);
+      if (curH < bestH) { bestH = curH; bestIdx = cur; }
+
+      const curG = _astarG[cur];
+      for (let d = 0; d < 8; d++) {
+        const dx = _astarDirs[d][0], dy = _astarDirs[d][1], cost = _astarDirs[d][2];
+        const nx = cx + dx, ny = cy + dy;
+        if (!isTilePassable(nx, ny, naval, ignoreBuildingId, unitFaction, amphibious)) continue;
+        // Prevent diagonal corner cutting across obstacles/shorelines
+        if (dx !== 0 && dy !== 0) {
+          if (!isTilePassable(cx + dx, cy, naval, ignoreBuildingId, unitFaction, amphibious) ||
+              !isTilePassable(cx, cy + dy, naval, ignoreBuildingId, unitFaction, amphibious)) continue;
+        }
+        const nIdx = ny * MAP_SIZE + nx;
+        if (_astarClosed[nIdx]) continue;
+        const ng = curG + cost;
+        if (ng < _astarG[nIdx]) {
+          _astarG[nIdx] = ng;
+          _astarParent[nIdx] = cur;
+          pushHeap(ng + h(nx, ny), nIdx);
+        }
+      }
+    }
+
+    if (bestIdx === startIdx) return [];
+    const path = [];
+    let cur = bestIdx;
+    while (cur !== -1 && cur !== startIdx) {
+      path.push({ x: (cur % MAP_SIZE) + 0.5, y: ((cur / MAP_SIZE) | 0) + 0.5 });
+      cur = _astarParent[cur];
+    }
+    path.reverse();
+    if (bestIdx === goalIdx && path.length > 0 && isWorldPassable(gx, gy, naval, ignoreBuildingId, unitFaction, amphibious)) {
+      path[path.length - 1] = { x: gx, y: gy };
+    }
+    return path;
+  }
+
+  function moveUnitAlongPath(u, gx, gy, spd, dt, naval, ignoreBuildingId = 0) {
+    const amph = !!UNIT_DEFS[u.type].amphibious;
+    u.repathTimer = Math.max(0, (u.repathTimer || 0) - dt);
+    const goalShifted = Math.hypot((u.pathGoalX || 0) - gx, (u.pathGoalY || 0) - gy) > 1.25;
+    if ((!u.path || u.path.length === 0 || goalShifted) && u.repathTimer <= 0) {
+      u.path = findPath(u.x, u.y, gx, gy, naval, ignoreBuildingId, u.faction, amph);
+      u.pathGoalX = gx;
+      u.pathGoalY = gy;
+      u.repathTimer = 0.45;
+    }
+    if (!u.path || u.path.length === 0) return false;
+
+    const wp = u.path[0];
+    const dx = wp.x - u.x, dy = wp.y - u.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.28) {
+      u.path.shift();
+      return true;
+    }
+    const step = Math.min(dist, spd * dt);
+    const nx = u.x + (dx / dist) * step;
+    const ny = u.y + (dy / dist) * step;
+    if (isWorldPassable(nx, ny, naval, ignoreBuildingId, u.faction, amph)) {
+      u.x = nx; u.y = ny; u.facing = Math.atan2(dy, dx);
+      return true;
+    }
+    // Obstacle appeared (e.g. newly placed stockade) -> force repath
+    u.path = [];
+    u.repathTimer = 0;
+    return false;
+  }
+
+  function revealCircle(cx, cy, radius) {
+    const r2 = radius * radius;
+    const minX = Math.max(0, Math.floor(cx - radius));
+    const maxX = Math.min(MAP_SIZE - 1, Math.ceil(cx + radius));
+    const minY = Math.max(0, Math.floor(cy - radius));
+    const maxY = Math.min(MAP_SIZE - 1, Math.ceil(cy + radius));
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+        if (dx * dx + dy * dy <= r2) {
+          state.fogState[y * MAP_SIZE + x] = 2;
+        }
+      }
+    }
+  }
+
+  function updateFogOfWar() {
+    if (!state.started) return;
+    const fog = state.fogState;
+    for (let i = 0; i < fog.length; i++) {
+      if (fog[i] === 2) fog[i] = 1;
+    }
+    const getWeatherSightMult = (wx, wy) => {
+      if (state.weather === 'storm') return 0.8;
+      if (state.weather === 'fog') {
+        const t = tileAt(wx, wy);
+        if (t.type === TERRAIN.BLUFF_GRASS || t.type === TERRAIN.SAND || isWater(t)) return 0.65;
+      }
+      return 1.0;
+    };
+    for (const b of state.buildings) {
+      if (!isAllied(state.playerFaction, b.faction)) continue;
+      const baseSight = (BUILDING_DEFS[b.type].sight || 8) * (b.progress < 1 ? 0.65 : 1);
+      const eff = Math.max(4, baseSight * getWeatherSightMult(b.x, b.y));
+      revealCircle(b.x, b.y, eff);
+    }
+    for (const u of state.units) {
+      if (!isAllied(state.playerFaction, u.faction)) continue;
+      const baseSight = UNIT_DEFS[u.type].sight || 7.5;
+      const eff = Math.max(3.5, baseSight * getWeatherSightMult(u.x, u.y));
+      revealCircle(u.x, u.y, eff);
+    }
+    if (state.merchant) {
+      // Keep Bodega Bay anchorage visible while Boston Merchant Brig is anchored
+      revealCircle(state.merchant.x, state.merchant.y, 4.5);
+    }
+  }
+
+  function getFogAt(wx, wy) {
+    if (!state.started) return 2;
+    const ix = Math.floor(wx), iy = Math.floor(wy);
+    if (ix < 0 || iy < 0 || ix >= MAP_SIZE || iy >= MAP_SIZE) return 0;
+    return state.fogState[iy * MAP_SIZE + ix];
+  }
+  function isVisibleToPlayer(wx, wy) { return getFogAt(wx, wy) === 2; }
+  function isExploredToPlayer(wx, wy) { return getFogAt(wx, wy) >= 1; }
+
   function spawnBuilding(factionId, type, x, y, built = true) {
     const def = BUILDING_DEFS[type];
     const b = {
@@ -1063,9 +1446,12 @@
       hp: built ? def.hp : Math.floor(def.hp * 0.15),
       maxHp: def.hp,
       progress: built ? 1 : 0.1,
-      attackTimer: 0
+      attackTimer: 0,
+      trainQueue: [],
+      rally: null
     };
     state.buildings.push(b);
+    rebuildObstacleGrid();
     return b;
   }
 
@@ -1080,9 +1466,15 @@
       vx: 0, vy: 0,
       hp: def.hp,
       maxHp: def.hp,
-      order: 'idle', // idle | move | gather | build | attack | trade
+      order: 'idle', // idle | move | attackMove | gather | build | attack | trade
+      stance: (def.canGather || def.canGatherSea) ? 'defensive' : 'aggressive',
       targetX: x, targetY: y,
+      attackMoveX: x, attackMoveY: y,
+      guardX: x, guardY: y,
       targetId: null,
+      path: [],
+      pathGoalX: x, pathGoalY: y,
+      repathTimer: 0,
       attackTimer: 0,
       gatherTimer: 0,
       inSupply: true,
@@ -1106,10 +1498,21 @@
     state.units = [];
     state.projectiles = [];
     state.particles = [];
+    state.ripples = [];
+    state.pings = [];
     state.selectedIds.clear();
+    state.controlGroups = {};
+    state.giftCooldowns = {};
+    state.giftCounts = {};
+    state.allyAidTimer = 0;
+    state.otterRegenTimer = 0;
     state.buildMode = null;
+    state.attackMoveMode = false;
+    state.fogState.fill(0);
+    state.fogTimer = 0;
 
     generateMap();
+    rebuildObstacleGrid();
 
     // Initialize Factions & Historical 1812 Starting Diplomacy
     FACTIONS.forEach(f => {
@@ -1188,9 +1591,11 @@
     state.cam.y = pHQ.y;
     state.cam.angle = 0.65;
     state.cam.zoom = 1.05;
+    rebuildObstacleGrid();
+    updateFogOfWar();
 
     addToast(`Welcome to Fort Ross (1812). You command the ${state.factions[chosenFaction].name}.`);
-    addToast('Tip: Rotate 360° with Q/E, build a Shipyard on the Cove, and watch for Boston Merchant Ships in Bodega Bay.');
+    addToast('Tip: Rotate 360° with Q/E, press F for Attack-Move, right-click with a building selected to set its Rally Point.');
     refreshCommandPanel();
     updateTopBar();
   }
@@ -1199,11 +1604,71 @@
   // 5. SIMULATION UPDATE LOOP (ECONOMY, COMBAT, SUPPLY, WEATHER, AI)
   // =========================================================================
   function getPopInfo(factionId) {
-    const used = state.units.filter(u => u.faction === factionId).length;
+    const live = state.units.filter(u => u.faction === factionId).length;
+    const queued = state.buildings
+      .filter(b => b.faction === factionId && b.trainQueue && b.trainQueue.length)
+      .reduce((acc, b) => acc + b.trainQueue.length, 0);
     const cap = state.buildings
       .filter(b => b.faction === factionId && b.progress >= 1)
       .reduce((acc, b) => acc + (BUILDING_DEFS[b.type].popBonus || 0), 5);
-    return { used, cap };
+    return { used: live + queued, cap, live, queued };
+  }
+
+  function refund(factionId, cost) {
+    if (!cost) return;
+    const r = state.factions[factionId].res;
+    r.timber += (cost.timber || 0);
+    r.food += (cost.food || 0);
+    r.pelts += (cost.pelts || 0);
+    r.silver += (cost.silver || 0);
+  }
+
+  function findSpawnSpotAround(spawner, naval) {
+    const def = BUILDING_DEFS[spawner.type];
+    const startR = def.radius + 0.9;
+    const rallyAng = spawner.rally ? Math.atan2(spawner.rally.y - spawner.y, spawner.rally.x - spawner.x) : Math.PI * 0.5;
+    for (let r = startR; r <= startR + 4.5; r += 0.65) {
+      for (let i = 0; i < 12; i++) {
+        const offset = (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 6);
+        const a = rallyAng + offset;
+        const cx = Math.max(1.5, Math.min(MAP_SIZE - 1.5, spawner.x + Math.cos(a) * r));
+        const cy = Math.max(1.5, Math.min(MAP_SIZE - 1.5, spawner.y + Math.sin(a) * r));
+        if (isWorldPassable(cx, cy, naval)) return { x: cx, y: cy };
+      }
+    }
+    const tile = findNearestPassableTile(spawner.x, spawner.y, naval, 0, 8);
+    return tile ? { x: tile.ix + 0.5, y: tile.iy + 0.5 } : { x: spawner.x, y: spawner.y + 2 };
+  }
+
+  function queueUnitTraining(spawner, unitKey) {
+    const def = UNIT_DEFS[unitKey];
+    const pop = getPopInfo(spawner.faction);
+    if (pop.used >= pop.cap) return false;
+    if (!spawner.trainQueue) spawner.trainQueue = [];
+    if (spawner.trainQueue.length >= 5) return false;
+    if (!canAfford(spawner.faction, def.cost)) return false;
+    spend(spawner.faction, def.cost);
+    const total = def.trainTime || 6;
+    spawner.trainQueue.push({ type: unitKey, timeLeft: total, totalTime: total });
+    return true;
+  }
+
+  function findNearestHostile(u, range, includeBuildings = true) {
+    let best = null, bestD = range;
+    for (const e of state.units) {
+      if (!isHostile(u.faction, e.faction) || e.hp <= 0) continue;
+      if (u.faction === state.playerFaction && !isVisibleToPlayer(e.x, e.y)) continue;
+      const d = Math.hypot(e.x - u.x, e.y - u.y);
+      if (d <= bestD) { bestD = d; best = e; }
+    }
+    if (best || !includeBuildings) return best;
+    for (const b of state.buildings) {
+      if (!isHostile(u.faction, b.faction) || b.hp <= 0) continue;
+      if (u.faction === state.playerFaction && !isVisibleToPlayer(b.x, b.y)) continue;
+      const d = Math.hypot(b.x - u.x, b.y - u.y) - BUILDING_DEFS[b.type].radius;
+      if (d <= bestD) { bestD = d; best = b; }
+    }
+    return best;
   }
 
   function canAfford(factionId, cost) {
@@ -1276,7 +1741,105 @@
     return false;
   }
 
+  function applyDamage(tgt, dmg, attackerFaction, splashRadius = 0) {
+    if (!tgt || tgt.hp <= 0) return;
+    tgt.hp -= dmg;
+    tgt.underAttackTimer = 8;
+    state.particles.push({ x: tgt.x, y: tgt.y, z: 1.4, life: 0.45, color: '#ff6e54', text: `-${dmg}` });
+
+    // Splash damage for cannons/blockhouses/brigs
+    if (splashRadius > 0) {
+      const splashDmg = Math.max(4, Math.round(dmg * 0.45));
+      for (const u of state.units) {
+        if (u.id === tgt.id || u.hp <= 0) continue;
+        if (isHostile(attackerFaction, u.faction) && Math.hypot(u.x - tgt.x, u.y - tgt.y) <= splashRadius) {
+          u.hp -= splashDmg;
+          state.particles.push({ x: u.x, y: u.y, z: 1.3, life: 0.4, color: '#ff9854', text: `-${splashDmg}` });
+        }
+      }
+    }
+
+    // Under-attack alert & minimap ping for player
+    if (tgt.faction === state.playerFaction) {
+      state.pings.push({ x: tgt.x, y: tgt.y, life: 2.5, maxLife: 2.5, color: '#ff4f45' });
+      if (state.pings.length > 8) state.pings.shift();
+      const pos = worldToScreen(tgt.x, tgt.y, tileAt(tgt.x, tgt.y).elev);
+      const offscreen = pos.sx < 0 || pos.sx > canvas.width || pos.sy < 0 || pos.sy > canvas.height;
+      if (state.time - state.lastAlertTime > 5.5) {
+        state.lastAlertTime = state.time;
+        AudioFX.play('alert');
+        if (offscreen) addToast('⚠️ Under attack! Check the red ping on your minimap.');
+      }
+      // Request allied reinforcements if an ally is available
+      if (state.allyAidTimer <= 0) {
+        const allies = FACTIONS.filter(f => f.id !== state.playerFaction && !state.factions[f.id].defeated && getRel(state.playerFaction, f.id).status === 'allied');
+        for (const af of allies) {
+          const aidUnits = state.units.filter(u => u.faction === af.id && !UNIT_DEFS[u.type].canGather && !UNIT_DEFS[u.type].naval && u.order === 'idle').slice(0, 3);
+          if (aidUnits.length > 0) {
+            aidUnits.forEach(u => {
+              u.order = 'attackMove';
+              u.resumeAttackMove = true;
+              u.attackMoveX = tgt.x; u.attackMoveY = tgt.y;
+              u.targetX = tgt.x; u.targetY = tgt.y;
+              u.path = [];
+            });
+            state.allyAidTimer = 25;
+            addToast(`🛡️ Ally ${af.name} dispatched ${aidUnits.length} unit(s) to reinforce you!`);
+            break;
+          }
+        }
+      }
+    }
+
+    // Mutual enemy trust gain: fighting someone else's enemy improves trust slightly
+    if (attackerFaction === state.playerFaction && tgt.hp <= 0) {
+      FACTIONS.filter(f => f.id !== state.playerFaction && f.id !== tgt.faction && !state.factions[f.id].defeated).forEach(f => {
+        if (isHostile(f.id, tgt.faction)) {
+          const rel = getRel(state.playerFaction, f.id);
+          rel.trust = Math.min(100, rel.trust + 4);
+        }
+      });
+    }
+  }
+
+  function computeAttackDamage(shooter, target, baseDmg, isGunpowder) {
+    const shooterTile = tileAt(shooter.x, shooter.y);
+    const targetTile = tileAt(target.x, target.y);
+    let finalDmg = baseDmg;
+    const sDef = shooter.isBuilding ? BUILDING_DEFS[shooter.type] : UNIT_DEFS[shooter.type];
+    const tDef = target.isBuilding ? BUILDING_DEFS[target.type] : UNIT_DEFS[target.type];
+
+    // High ground bonus
+    if (shooterTile.elev > targetTile.elev + 0.4) finalDmg *= 1.25;
+
+    // Counter triangle & special bonuses
+    if (sDef.role === 'cavalry' && !target.isBuilding && tDef.role === 'ranged') finalDmg *= 1.45;
+    if (shooter.type === 'musketeer' && !target.isBuilding && (tDef.role === 'cavalry' || tDef.role === 'heavy')) finalDmg *= 1.3;
+    if ((shooter.type === 'bowman' || shooter.type === 'stalker') && shooterTile.type === TERRAIN.HILLSIDE) {
+      finalDmg *= (sDef.hillBonus || 1.25);
+    }
+    if (target.isBuilding && sDef.siegeBonus) finalDmg *= sDef.siegeBonus;
+
+    const fBonus = state.factions[shooter.faction].bonuses;
+    if (isGunpowder && fBonus.gunBonus) finalDmg *= fBonus.gunBonus;
+    if (!isGunpowder && (shooter.type === 'bowman' || shooter.type === 'stalker') && fBonus.bowBonus) finalDmg *= fBonus.bowBonus;
+    if ((shooter.type === 'lancer' || shooter.type === 'vaquero') && fBonus.cavBonus) finalDmg *= fBonus.cavBonus;
+
+    return Math.max(1, Math.round(finalDmg));
+  }
+
   function fireProjectile(shooter, target, dmg, isGunpowder) {
+    const sDef = shooter.isBuilding ? BUILDING_DEFS[shooter.type] : UNIT_DEFS[shooter.type];
+    // True melee strike (no projectile)
+    if (!shooter.isBuilding && sDef.melee) {
+      const finalDmg = computeAttackDamage(shooter, target, dmg, false);
+      applyDamage(target, finalDmg, shooter.faction, 0);
+      if (shooter.faction === state.playerFaction || target.faction === state.playerFaction) {
+        AudioFX.play('chop');
+      }
+      return;
+    }
+
     // Coastal Fog / Storm gunpowder misfire penalty
     const shooterTile = tileAt(shooter.x, shooter.y);
     const fogZone = shooterTile.type === TERRAIN.BLUFF_GRASS || shooterTile.type === TERRAIN.SAND || isWater(shooterTile);
@@ -1286,24 +1849,19 @@
         return;
       }
     }
-    // Elevation bonus
-    const targetTile = tileAt(target.x, target.y);
-    let finalDmg = dmg;
-    if (shooterTile.elev > targetTile.elev + 0.4) finalDmg = Math.round(dmg * 1.25);
 
-    const fBonus = state.factions[shooter.faction].bonuses;
-    if (isGunpowder && fBonus.gunBonus) finalDmg = Math.round(finalDmg * fBonus.gunBonus);
-    if (!isGunpowder && shooter.type === 'bowman' && fBonus.bowBonus) finalDmg = Math.round(finalDmg * fBonus.bowBonus);
-    if (shooter.type === 'lancer' && fBonus.cavBonus) finalDmg = Math.round(finalDmg * fBonus.cavBonus);
+    const finalDmg = computeAttackDamage(shooter, target, dmg, isGunpowder);
 
     state.projectiles.push({
       x: shooter.x, y: shooter.y,
       tx: target.x, ty: target.y,
       targetId: target.id,
+      attackerFaction: shooter.faction,
       dmg: finalDmg,
+      splash: sDef.splash || 0,
       speed: isGunpowder ? 18 : 13,
       color: isGunpowder ? '#ffcf6e' : '#e6d7b8',
-      cannon: shooter.type === 'brig' || shooter.type === 'blockhouse'
+      cannon: shooter.type === 'brig' || shooter.type === 'blockhouse' || shooter.type === 'cannon'
     });
     if (shooter.faction === state.playerFaction || target.faction === state.playerFaction) {
       AudioFX.play(isGunpowder ? 'cannon' : 'bow');
@@ -1345,6 +1903,43 @@
           }
         }
       }
+      // Building Training Queue
+      if (b.trainQueue && b.trainQueue.length > 0) {
+        const job = b.trainQueue[0];
+        job.timeLeft -= dt;
+        if (job.timeLeft <= 0) {
+          b.trainQueue.shift();
+          const uDef = UNIT_DEFS[job.type];
+          const spot = findSpawnSpotAround(b, uDef.naval);
+          const nu = spawnUnit(b.faction, job.type, spot.x, spot.y);
+          // Apply building rally point if set
+          if (b.rally) {
+            if (b.rally.targetId) {
+              const prop = state.props.find(p => p.id === b.rally.targetId && p.amount > 0);
+              if (prop && ((prop.kind === 'redwood' && uDef.canGather) || (prop.kind === 'otter' && uDef.canGatherSea))) {
+                nu.order = 'gather';
+                nu.targetId = prop.id;
+              } else {
+                nu.order = 'move';
+                nu.targetX = b.rally.x;
+                nu.targetY = b.rally.y;
+                nu.guardX = b.rally.x;
+                nu.guardY = b.rally.y;
+              }
+            } else {
+              nu.order = 'move';
+              nu.targetX = b.rally.x;
+              nu.targetY = b.rally.y;
+              nu.guardX = b.rally.x;
+              nu.guardY = b.rally.y;
+            }
+          }
+          if (b.faction === state.playerFaction) {
+            AudioFX.play('build');
+            addToast(`🎖️ ${uDef.name} ready at ${def.short}.`);
+          }
+        }
+      }
     }
 
     // Trade Pact passive Silver income
@@ -1369,34 +1964,68 @@
       let spd = def.speed;
       const curTile = tileAt(u.x, u.y);
       if (curTile.type === TERRAIN.HILLSIDE && fac.bonuses.hillSpeed) spd *= fac.bonuses.hillSpeed;
-      if (def.naval && fac.bonuses.waterSpeed) spd *= fac.bonuses.waterSpeed;
+      if ((def.naval || def.amphibious) && isWater(curTile) && fac.bonuses.waterSpeed) spd *= fac.bonuses.waterSpeed;
       if (def.smallBoat && state.weather === 'storm' && curTile.type === TERRAIN.DEEP_WATER) spd *= 0.55;
+      if (def.role === 'cavalry' && u.order === 'attack') spd *= 1.2; // Cavalry charge burst
       if (!u.inSupply) spd *= 0.82;
 
-      // Auto-acquire nearby hostile if idle
+      // Auto-acquire nearby hostile if idle (respecting stance)
       if (u.order === 'idle' && def.attack > 0 && !def.canGather) {
-        const aggroRange = Math.max(def.range + 2.5, 6.5);
-        const enemy = state.units.find(e => isHostile(u.faction, e.faction) && Math.hypot(e.x - u.x, e.y - u.y) <= aggroRange);
-        if (enemy) {
-          u.order = 'attack';
-          u.targetId = enemy.id;
+        const stance = u.stance || 'aggressive';
+        if (stance === 'hold') {
+          const enemy = findNearestHostile(u, def.range + 0.4, true);
+          if (enemy && u.attackTimer <= 0) {
+            u.facing = Math.atan2(enemy.y - u.y, enemy.x - u.x);
+            fireProjectile(u, enemy, def.attack, def.gunpowder);
+            u.attackTimer = def.attackCd * (u.inSupply ? 1.0 : 1.3);
+          }
+        } else {
+          const aggroRange = stance === 'aggressive' ? Math.max(def.range + 3.0, 7.5) : Math.max(def.range + 1.5, 5.5);
+          const enemy = findNearestHostile(u, aggroRange, stance === 'aggressive');
+          if (enemy) {
+            u.order = 'attack';
+            u.targetId = enemy.id;
+            u.path = [];
+          }
         }
       }
 
       if (u.order === 'move') {
         const dx = u.targetX - u.x, dy = u.targetY - u.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < 0.3) {
+        if (dist < 0.35) {
           u.order = 'idle';
+          u.path = [];
+          u.guardX = u.x; u.guardY = u.y;
         } else {
-          const nx = u.x + (dx / dist) * spd * dt;
-          const ny = u.y + (dy / dist) * spd * dt;
-          const nt = tileAt(nx, ny);
-          const canWalk = def.naval ? isWater(nt) : !isWater(nt);
-          if (canWalk) {
-            u.x = nx; u.y = ny; u.facing = Math.atan2(dy, dx);
-          } else {
+          const moved = moveUnitAlongPath(u, u.targetX, u.targetY, spd, dt, def.naval, 0);
+          if (!moved && u.repathTimer > 0 && (!u.path || u.path.length === 0)) {
             u.order = 'idle';
+            u.guardX = u.x; u.guardY = u.y;
+          }
+        }
+      } else if (u.order === 'attackMove') {
+        const scanRange = Math.max(def.range + 2.5, 6.8);
+        const enemy = findNearestHostile(u, scanRange, true);
+        if (enemy) {
+          u.order = 'attack';
+          u.targetId = enemy.id;
+          u.resumeAttackMove = true;
+          u.path = [];
+        } else {
+          const dist = Math.hypot(u.attackMoveX - u.x, u.attackMoveY - u.y);
+          if (dist < 0.45) {
+            u.order = 'idle';
+            u.resumeAttackMove = false;
+            u.path = [];
+            u.guardX = u.x; u.guardY = u.y;
+          } else {
+            const moved = moveUnitAlongPath(u, u.attackMoveX, u.attackMoveY, spd, dt, def.naval, 0);
+            if (!moved && u.repathTimer > 0 && (!u.path || u.path.length === 0)) {
+              u.order = 'idle';
+              u.resumeAttackMove = false;
+              u.guardX = u.x; u.guardY = u.y;
+            }
           }
         }
       } else if (u.order === 'gather') {
@@ -1411,16 +2040,13 @@
               if (d < bestD) { bestD = d; best = p; }
             }
           }
-          if (best) u.targetId = best.id; else u.order = 'idle';
+          if (best) { u.targetId = best.id; u.path = []; } else { u.order = 'idle'; u.path = []; }
         } else {
           const d = Math.hypot(prop.x - u.x, prop.y - u.y);
           if (d > 1.7) {
-            const nx = u.x + ((prop.x - u.x) / d) * spd * dt;
-            const ny = u.y + ((prop.y - u.y) / d) * spd * dt;
-            const nt = tileAt(nx, ny);
-            if (def.naval ? isWater(nt) : !isWater(nt)) { u.x = nx; u.y = ny; }
-            else u.order = 'idle';
+            moveUnitAlongPath(u, prop.x, prop.y, spd, dt, def.naval, 0);
           } else {
+            u.path = [];
             u.gatherTimer += dt;
             if (u.gatherTimer >= 1.1) {
               u.gatherTimer = 0;
@@ -1444,14 +2070,13 @@
       } else if (u.order === 'build') {
         const b = state.buildings.find(x => x.id === u.targetId);
         if (!b || b.progress >= 1) {
-          u.order = 'idle';
+          u.order = 'idle'; u.path = [];
         } else {
           const d = Math.hypot(b.x - u.x, b.y - u.y);
-          if (d > BUILDING_DEFS[b.type].radius + 1.1) {
-            const nx = u.x + ((b.x - u.x) / d) * spd * dt;
-            const ny = u.y + ((b.y - u.y) / d) * spd * dt;
-            if (!isWater(tileAt(nx, ny))) { u.x = nx; u.y = ny; }
+          if (d > BUILDING_DEFS[b.type].radius + 1.2) {
+            moveUnitAlongPath(u, b.x, b.y, spd, dt, false, b.id);
           } else {
+            u.path = [];
             const bSpd = (fac.bonuses.buildSpeed || 1.0) / BUILDING_DEFS[b.type].buildTime;
             b.progress = Math.min(1, b.progress + bSpd * dt);
             b.hp = Math.min(b.maxHp, Math.round(b.maxHp * Math.max(0.15, b.progress)));
@@ -1461,63 +2086,138 @@
             }
           }
         }
+      } else if (u.order === 'repair') {
+        const b = state.buildings.find(x => x.id === u.targetId);
+        if (!b || b.hp >= b.maxHp) {
+          u.order = 'idle'; u.path = [];
+        } else {
+          const d = Math.hypot(b.x - u.x, b.y - u.y);
+          if (d > BUILDING_DEFS[b.type].radius + 1.2) {
+            moveUnitAlongPath(u, b.x, b.y, spd, dt, false, b.id);
+          } else {
+            u.path = [];
+            const repairRate = 24 * (fac.bonuses.buildSpeed || 1.0);
+            const timberCost = 3.5 * dt;
+            if (fac.res.timber >= timberCost) {
+              fac.res.timber -= timberCost;
+              b.hp = Math.min(b.maxHp, b.hp + repairRate * dt);
+            } else {
+              u.order = 'idle';
+            }
+          }
+        }
       } else if (u.order === 'trade') {
-        if (!state.merchant) { u.order = 'idle'; }
+        if (!state.merchant) { u.order = 'idle'; u.path = []; }
         else {
           const d = Math.hypot(state.merchant.x - u.x, state.merchant.y - u.y);
           if (d > 2.6) {
-            const nx = u.x + ((state.merchant.x - u.x) / d) * spd * dt;
-            const ny = u.y + ((state.merchant.y - u.y) / d) * spd * dt;
-            if (isWater(tileAt(nx, ny))) { u.x = nx; u.y = ny; }
+            moveUnitAlongPath(u, state.merchant.x, state.merchant.y, spd, dt, true, 0);
           } else {
+            u.path = [];
             if (fac.res.pelts >= 20) {
               fac.res.pelts -= 20;
-              const silverGain = 65;
+              const silverGain = 75;
               fac.res.silver += silverGain;
               state.particles.push({ x: state.merchant.x, y: state.merchant.y, z: 2.2, life: 1.0, color: '#f5d061', text: `+${silverGain} Silver` });
               if (u.faction === state.playerFaction) {
                 AudioFX.play('build');
-                addToast(`🪙 Traded 20 Pelts for +${silverGain} Silver with the Boston Merchant Brig!`);
+                addToast(`🪙 Traded 20 Pelts for +${silverGain} Silver at the Boston Merchant Brig!`);
               }
+              // Auto-repeat trade route: return to home shipyard/shore, then sail back
+              const homePort = state.buildings.find(b => b.faction === u.faction && b.type === 'shipyard' && b.progress >= 1) ||
+                               state.buildings.find(b => b.faction === u.faction && b.type === 'hq');
+              if (homePort && fac.res.pelts >= 20) {
+                u.order = 'tradeReturn';
+                u.targetX = homePort.x; u.targetY = homePort.y;
+                u.path = [];
+              } else {
+                u.order = 'idle';
+              }
+            } else {
+              u.order = 'idle';
             }
+          }
+        }
+      } else if (u.order === 'tradeReturn') {
+        const d = Math.hypot(u.targetX - u.x, u.targetY - u.y);
+        if (d < 3.6) {
+          u.path = [];
+          if (state.merchant && fac.res.pelts >= 20) {
+            u.order = 'trade';
+          } else {
             u.order = 'idle';
+          }
+        } else {
+          const moved = moveUnitAlongPath(u, u.targetX, u.targetY, spd, dt, true, 0);
+          if (!moved && u.repathTimer > 0 && (!u.path || u.path.length === 0)) {
+            u.order = state.merchant && fac.res.pelts >= 20 ? 'trade' : 'idle';
           }
         }
       } else if (u.order === 'attack') {
         const tgt = findEntityById(u.targetId);
-        if (!tgt || tgt.hp <= 0) {
-          u.order = 'idle'; u.targetId = null;
+        const tgtHidden = tgt && u.faction === state.playerFaction && !isVisibleToPlayer(tgt.x, tgt.y);
+        if (!tgt || tgt.hp <= 0 || tgtHidden) {
+          // Target chaining: acquire next nearby hostile or resume Attack-Move
+          const nextEnemy = findNearestHostile(u, Math.max(def.range + 3.5, 8.0), true);
+          if (nextEnemy) {
+            u.targetId = nextEnemy.id;
+            u.path = [];
+          } else if (u.resumeAttackMove) {
+            u.order = 'attackMove';
+            u.targetId = null;
+            u.path = [];
+          } else {
+            u.order = 'idle';
+            u.targetId = null;
+            u.path = [];
+          }
         } else {
-          const d = Math.hypot(tgt.x - u.x, tgt.y - u.y);
-          const effRange = def.range + (tgt.isBuilding ? BUILDING_DEFS[tgt.type].radius : 0.4);
-          if (d > effRange) {
-            const nx = u.x + ((tgt.x - u.x) / d) * spd * dt;
-            const ny = u.y + ((tgt.y - u.y) / d) * spd * dt;
-            const nt = tileAt(nx, ny);
-            if (def.naval ? isWater(nt) : !isWater(nt)) { u.x = nx; u.y = ny; }
-            else u.order = 'idle';
-          } else if (u.attackTimer <= 0) {
-            fireProjectile(u, tgt, def.attack, def.gunpowder);
-            u.attackTimer = def.attackCd * (u.inSupply ? 1.0 : 1.3);
+          // Defensive stance leash check
+          if (u.stance === 'defensive' && !u.resumeAttackMove && Math.hypot(u.x - u.guardX, u.y - u.guardY) > 7.5) {
+            u.order = 'move';
+            u.targetX = u.guardX; u.targetY = u.guardY;
+            u.targetId = null; u.path = [];
+          } else {
+            const d = Math.hypot(tgt.x - u.x, tgt.y - u.y);
+            const effRange = def.range + (tgt.isBuilding ? BUILDING_DEFS[tgt.type].radius : 0.4);
+            if (d > effRange) {
+              if (u.stance === 'hold') {
+                u.order = 'idle'; u.targetId = null; u.path = [];
+              } else {
+                const moved = moveUnitAlongPath(u, tgt.x, tgt.y, spd, dt, def.naval, tgt.isBuilding ? tgt.id : 0);
+                if (!moved && u.repathTimer > 0 && (!u.path || u.path.length === 0)) {
+                  // If blocked by an enemy wall/building, attack it instead of giving up
+                  const blocker = findNearestHostile(u, def.range + 1.5, true);
+                  if (blocker && blocker.id !== tgt.id) { u.targetId = blocker.id; }
+                  else { u.order = u.resumeAttackMove ? 'attackMove' : 'idle'; u.targetId = null; }
+                }
+              }
+            } else if (u.attackTimer <= 0) {
+              u.path = [];
+              u.facing = Math.atan2(tgt.y - u.y, tgt.x - u.x);
+              fireProjectile(u, tgt, def.attack, def.gunpowder);
+              u.attackTimer = def.attackCd * (u.inSupply ? 1.0 : 1.3);
+            }
           }
         }
       }
     }
 
-    // Soft unit separation
+    // Soft unit separation (respecting obstacle collision)
     for (let i = 0; i < state.units.length; i++) {
       for (let j = i + 1; j < state.units.length; j++) {
         const a = state.units[i], b = state.units[j];
-        if (UNIT_DEFS[a.type].naval !== UNIT_DEFS[b.type].naval) continue;
+        const naval = UNIT_DEFS[a.type].naval;
+        if (naval !== UNIT_DEFS[b.type].naval) continue;
         const dx = b.x - a.x, dy = b.y - a.y;
         const d = Math.hypot(dx, dy);
         if (d > 0.01 && d < 0.72) {
           const push = (0.72 - d) * 0.35;
           const ox = (dx / d) * push, oy = (dy / d) * push;
-          if ((UNIT_DEFS[a.type].naval ? isWater(tileAt(a.x - ox, a.y - oy)) : !isWater(tileAt(a.x - ox, a.y - oy)))) {
+          if (isWorldPassable(a.x - ox, a.y - oy, naval)) {
             a.x -= ox; a.y -= oy;
           }
-          if ((UNIT_DEFS[b.type].naval ? isWater(tileAt(b.x + ox, b.y + oy)) : !isWater(tileAt(b.x + ox, b.y + oy)))) {
+          if (isWorldPassable(b.x + ox, b.y + oy, naval)) {
             b.x += ox; b.y += oy;
           }
         }
@@ -1533,8 +2233,7 @@
       const d = Math.hypot(dx, dy);
       if (d < p.speed * dt + 0.3) {
         if (tgt && tgt.hp > 0) {
-          tgt.hp -= p.dmg;
-          state.particles.push({ x: tgt.x, y: tgt.y, z: 1.4, life: 0.45, color: '#ff6e54', text: `-${p.dmg}` });
+          applyDamage(tgt, p.dmg, p.attackerFaction, p.splash || 0);
         }
         state.projectiles.splice(i, 1);
       } else {
@@ -1548,8 +2247,10 @@
       if (u.hp <= 0) { state.selectedIds.delete(u.id); return false; }
       return true;
     });
+    let buildingDestroyed = false;
     state.buildings = state.buildings.filter(b => {
       if (b.hp <= 0) {
+        buildingDestroyed = true;
         state.selectedIds.delete(b.id);
         if (b.type === 'hq') {
           state.factions[b.faction].defeated = true;
@@ -1559,14 +2260,46 @@
       }
       return true;
     });
+    if (buildingDestroyed) rebuildObstacleGrid();
     state.props = state.props.filter(p => p.kind === 'seastack' || p.amount > 0);
 
-    // Update Particles
+    // Update Fog of War periodically
+    state.fogTimer -= dt;
+    if (state.fogTimer <= 0) {
+      state.fogTimer = 0.2;
+      updateFogOfWar();
+    }
+
+    // Update Particles, Ripples, Pings & Cooldowns
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const pt = state.particles[i];
       pt.life -= dt;
       pt.z += dt * 1.4;
       if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      state.ripples[i].life -= dt;
+      if (state.ripples[i].life <= 0) state.ripples.splice(i, 1);
+    }
+    for (let i = state.pings.length - 1; i >= 0; i--) {
+      state.pings[i].life -= dt;
+      if (state.pings[i].life <= 0) state.pings.splice(i, 1);
+    }
+    state.allyAidTimer = Math.max(0, state.allyAidTimer - dt);
+    Object.keys(state.giftCooldowns).forEach(k => {
+      state.giftCooldowns[k] = Math.max(0, state.giftCooldowns[k] - dt);
+    });
+    state.buildings.forEach(b => { if (b.underAttackTimer) b.underAttackTimer = Math.max(0, b.underAttackTimer - dt); });
+
+    // Sustainable Sea Otter regeneration (pods regrow if not hunted to 0)
+    state.otterRegenTimer += dt;
+    if (state.otterRegenTimer >= 4.0) {
+      state.otterRegenTimer = 0;
+      for (const p of state.props) {
+        if (p.kind === 'otter' && p.amount > 0 && p.amount < p.maxAmount) {
+          p.amount = Math.min(p.maxAmount, p.amount + 2);
+        }
+      }
     }
 
     // Simple Autonomous AI for rival factions
@@ -1588,34 +2321,88 @@
       // Passive trickle so AI stays lively
       fac.res.timber += 12; fac.res.food += 12; fac.res.silver += 4;
 
+      const myBuildings = state.buildings.filter(b => b.faction === f.id);
       const myWorkers = state.units.filter(u => u.faction === f.id && u.type === 'worker');
-      const myBoats = state.units.filter(u => u.faction === f.id && u.type === 'baidarka');
-      const myHQ = state.buildings.find(b => b.faction === f.id && b.type === 'hq');
+      const myBoats = state.units.filter(u => u.faction === f.id && UNIT_DEFS[u.type].naval);
+      const myHQ = myBuildings.find(b => b.type === 'hq');
       if (!myHQ) return;
 
-      // Send idle workers to chop nearest redwood
+      // Rally defenders if any AI building is under attack
+      const hitBldg = myBuildings.find(b => b.underAttackTimer > 0);
+      if (hitBldg) {
+        const defenders = state.units.filter(u => u.faction === f.id && !UNIT_DEFS[u.type].canGather && !UNIT_DEFS[u.type].naval && u.order === 'idle');
+        defenders.forEach(d => {
+          d.order = 'attackMove';
+          d.resumeAttackMove = true;
+          d.attackMoveX = hitBldg.x; d.attackMoveY = hitBldg.y;
+          d.targetX = hitBldg.x; d.targetY = hitBldg.y;
+          d.path = [];
+        });
+      }
+
+      // Send idle workers to build unfinished buildings or chop nearest redwood
+      const unfinBldg = myBuildings.find(b => b.progress < 1);
       myWorkers.filter(w => w.order === 'idle').forEach(w => {
-        const tree = state.props.find(p => p.kind === 'redwood' && Math.hypot(p.x - w.x, p.y - w.y) < 18);
-        if (tree) { w.order = 'gather'; w.targetId = tree.id; }
-      });
-      // Send idle baidarkas to hunt otters or trade
-      myBoats.filter(b => b.order === 'idle').forEach(b => {
-        if (state.merchant && fac.res.pelts >= 25) {
-          b.order = 'trade';
+        if (unfinBldg) {
+          w.order = 'build'; w.targetId = unfinBldg.id; w.path = [];
         } else {
-          const otter = state.props.find(p => p.kind === 'otter' && Math.hypot(p.x - b.x, p.y - b.y) < 22);
-          if (otter) { b.order = 'gather'; b.targetId = otter.id; }
+          const tree = state.props.find(p => p.kind === 'redwood' && Math.hypot(p.x - w.x, p.y - w.y) < 18);
+          if (tree) { w.order = 'gather'; w.targetId = tree.id; w.path = []; }
         }
       });
 
-      // Train a unit if under pop cap
+      // Send idle boats to hunt otters or trade at Bodega Bay
+      myBoats.filter(b => b.order === 'idle').forEach(b => {
+        if (state.merchant && fac.res.pelts >= 20) {
+          b.order = 'trade'; b.path = [];
+        } else if (UNIT_DEFS[b.type].canGatherSea) {
+          const otter = state.props.find(p => p.kind === 'otter' && Math.hypot(p.x - b.x, p.y - b.y) < 24);
+          if (otter) { b.order = 'gather'; b.targetId = otter.id; b.path = []; }
+        }
+      });
+
+      // AI Base Expansion: build farm, blockhouse, warehouse, or coastal shipyard
+      if (!unfinBldg && myBuildings.length < 7) {
+        const hasBlockhouse = myBuildings.some(b => b.type === 'blockhouse');
+        const hasFarm = myBuildings.some(b => b.type === 'farm');
+        const hasShipyard = myBuildings.some(b => b.type === 'shipyard');
+        const pop = getPopInfo(f.id);
+        let wantBldg = null;
+        if (pop.used >= pop.cap - 2) wantBldg = 'warehouse';
+        else if (!hasFarm) wantBldg = 'farm';
+        else if (!hasBlockhouse) wantBldg = 'blockhouse';
+        else if (!hasShipyard) wantBldg = 'shipyard';
+        if (wantBldg && canAfford(f.id, BUILDING_DEFS[wantBldg].cost)) {
+          const searchR = wantBldg === 'shipyard' ? 14 : 7;
+          for (let tries = 0; tries < 18; tries++) {
+            const a = Math.random() * Math.PI * 2;
+            const r = 3.5 + Math.random() * searchR;
+            const bx = myHQ.x + Math.cos(a) * r, by = myHQ.y + Math.sin(a) * r;
+            if (canPlaceBuilding(wantBldg, bx, by)) {
+              spend(f.id, BUILDING_DEFS[wantBldg].cost);
+              const nb = spawnBuilding(f.id, wantBldg, bx, by, false);
+              if (myWorkers[0]) { myWorkers[0].order = 'build'; myWorkers[0].targetId = nb.id; myWorkers[0].path = []; }
+              break;
+            }
+          }
+        }
+      }
+
+      // Train land & naval units (including faction signature units in Era II+)
       const pop = getPopInfo(f.id);
-      if (pop.used < pop.cap && pop.used < 14) {
-        const pick = f.id === 'kashaya' ? 'bowman' : (f.id === 'california' ? 'lancer' : 'musketeer');
-        const unitKey = myWorkers.length < 3 ? 'worker' : (fac.era >= 2 ? pick : 'bowman');
-        if (canAfford(f.id, UNIT_DEFS[unitKey].cost)) {
-          spend(f.id, UNIT_DEFS[unitKey].cost);
-          spawnUnit(f.id, unitKey, myHQ.x + (Math.random() - 0.5) * 4, myHQ.y + 2.5);
+      if (pop.used < pop.cap && pop.used < 18) {
+        const uniqueMap = { russia: 'cannon', kashaya: 'stalker', unangan: 'raider', california: 'vaquero' };
+        const myShipyard = myBuildings.find(b => b.type === 'shipyard' && b.progress >= 1);
+        if (myShipyard && myBoats.length < 3 && (!myShipyard.trainQueue || myShipyard.trainQueue.length < 1)) {
+          const shipKey = fac.era >= 2 && canAfford(f.id, UNIT_DEFS.sloop.cost) ? 'sloop' : 'baidarka';
+          queueUnitTraining(myShipyard, shipKey);
+        } else {
+          const pick = fac.era >= 2 && Math.random() < 0.45 ? uniqueMap[f.id] : (f.id === 'kashaya' ? 'bowman' : (f.id === 'california' ? 'lancer' : 'musketeer'));
+          const unitKey = myWorkers.length < 3 ? 'worker' : (fac.era >= 2 ? pick : 'bowman');
+          const spawner = myBuildings.find(b => b.progress >= 1 && (BUILDING_DEFS[b.type].trainable || []).includes(unitKey)) || myHQ;
+          if (spawner && (!spawner.trainQueue || spawner.trainQueue.length < 2)) {
+            queueUnitTraining(spawner, unitKey);
+          }
         }
       }
 
@@ -1625,13 +2412,48 @@
         fac.era++;
       }
 
-      // If hostile to player, occasionally send a raiding party
+      // Autonomous AI Diplomacy (propose Trade Pact when friendly, declare war if trust collapses)
+      const relP = getRel(f.id, state.playerFaction);
+      if (relP.status === 'neutral' && relP.trust >= 62 && Math.random() < 0.15) {
+        relP.status = 'trade';
+        AudioFX.play('horn');
+        addToast(`🤝 ${f.name} proposed and signed a Trade Pact with you!`);
+      } else if (relP.status === 'neutral' && relP.trust <= 25 && state.time > 90 && Math.random() < 0.08) {
+        const myMilitary = state.units.filter(u => u.faction === f.id && !UNIT_DEFS[u.type].canGather).length;
+        if (myMilitary >= 4) {
+          relP.status = 'hostile';
+          AudioFX.play('cannon');
+          addToast(`⚔️ ${f.name} has declared war over coastal territory!`);
+        }
+      }
+
+      // If hostile to player, occasionally send a land raiding party or naval patrol
       if (isHostile(f.id, state.playerFaction)) {
         const soldiers = state.units.filter(u => u.faction === f.id && !UNIT_DEFS[u.type].canGather && !UNIT_DEFS[u.type].naval && u.order === 'idle');
         if (soldiers.length >= 3) {
           const pTarget = state.buildings.find(b => b.faction === state.playerFaction);
           if (pTarget) {
-            soldiers.forEach(s => { s.order = 'attack'; s.targetId = pTarget.id; });
+            soldiers.forEach(s => {
+              s.order = 'attackMove';
+              s.resumeAttackMove = true;
+              s.attackMoveX = pTarget.x; s.attackMoveY = pTarget.y;
+              s.targetX = pTarget.x; s.targetY = pTarget.y;
+              s.path = [];
+            });
+          }
+        }
+        const warships = myBoats.filter(b => !UNIT_DEFS[b.type].canGatherSea && b.order === 'idle');
+        if (warships.length > 0) {
+          const seaTarget = state.units.find(u => u.faction === state.playerFaction && UNIT_DEFS[u.type].naval) ||
+                            state.buildings.find(b => b.faction === state.playerFaction && b.type === 'shipyard');
+          if (seaTarget) {
+            warships.forEach(w => {
+              w.order = 'attackMove';
+              w.resumeAttackMove = true;
+              w.attackMoveX = seaTarget.x; w.attackMoveY = seaTarget.y;
+              w.targetX = seaTarget.x; w.targetY = seaTarget.y;
+              w.path = [];
+            });
           }
         }
       }
@@ -1702,15 +2524,66 @@
     };
   }
 
-  function screenToWorld(sx, sy) {
+  function screenToWorldAtElev(sx, sy, wz = 0) {
     const scale = TILE_PX * state.cam.zoom;
     const rx = (sx - canvas.width * 0.5) / scale;
-    const ry = (sy - canvas.height * 0.5) / (scale * TILT);
+    const ry = (sy + wz * ELEV_PX * state.cam.zoom - canvas.height * 0.5) / (scale * TILT);
     const c = Math.cos(-state.cam.angle), s = Math.sin(-state.cam.angle);
     return {
       wx: state.cam.x + rx * c - ry * s,
       wy: state.cam.y + rx * s + ry * c
     };
+  }
+
+  function screenToWorld(sx, sy) {
+    // Raymarch downward across terrain elevation layers so clicks on Bluff/Hillside match visual tiles
+    for (let z = 2.2; z >= 0.0; z -= 0.15) {
+      const p = screenToWorldAtElev(sx, sy, z);
+      const t = tileAt(p.wx, p.wy);
+      if (t.elev >= z - 0.12) {
+        return screenToWorldAtElev(sx, sy, t.elev);
+      }
+    }
+    return screenToWorldAtElev(sx, sy, 0);
+  }
+
+  function pickUnitAtScreen(mx, my, filterFn) {
+    let best = null, bestD = 22 * state.cam.zoom;
+    for (const u of state.units) {
+      if (filterFn && !filterFn(u)) continue;
+      if (u.faction !== state.playerFaction && !isVisibleToPlayer(u.x, u.y)) continue;
+      const pos = worldToScreen(u.x, u.y, tileAt(u.x, u.y).elev);
+      const d = Math.hypot(mx - pos.sx, my - (pos.sy - 8 * state.cam.zoom));
+      if (d < bestD) { bestD = d; best = u; }
+    }
+    return best;
+  }
+
+  function pickBuildingAtScreen(mx, my, filterFn) {
+    let best = null, bestD = Infinity;
+    for (const b of state.buildings) {
+      if (filterFn && !filterFn(b)) continue;
+      if (b.faction !== state.playerFaction && !isVisibleToPlayer(b.x, b.y)) continue;
+      const def = BUILDING_DEFS[b.type];
+      const pos = worldToScreen(b.x, b.y, tileAt(b.x, b.y).elev);
+      const hitR = (def.radius * TILE_PX * 0.72 + 10) * state.cam.zoom;
+      const d = Math.hypot(mx - pos.sx, my - (pos.sy - 12 * state.cam.zoom));
+      if (d < hitR && d < bestD) { bestD = d; best = b; }
+    }
+    return best;
+  }
+
+  function pickPropAtScreen(mx, my, filterFn) {
+    let best = null, bestD = 24 * state.cam.zoom;
+    for (const p of state.props) {
+      if (filterFn && !filterFn(p)) continue;
+      if (!isExploredToPlayer(p.x, p.y)) continue;
+      if (p.kind === 'otter' && !isVisibleToPlayer(p.x, p.y)) continue;
+      const pos = worldToScreen(p.x, p.y, tileAt(p.x, p.y).elev);
+      const d = Math.hypot(mx - pos.sx, my - (pos.sy - 10 * state.cam.zoom));
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best;
   }
 
   const TERRAIN_COLORS = {
@@ -1772,14 +2645,24 @@
     }
     visibleTiles.sort((a, b) => a.depth - b.depth);
 
-    // Draw terrain tiles with stacked cliff skirt for elevation
+    // Draw terrain tiles with stacked cliff skirt for elevation & Fog of War
     const rdx = 0.52 * scale, rdy = 0.52 * scale;
     for (const tile of visibleTiles) {
       const { x, y, t, sx, sy } = tile;
+      const fog = state.started ? state.fogState[y * MAP_SIZE + x] : 2;
       const p0x = sx + (-rdx * c + rdy * s), p0y = sy + (-rdx * s - rdy * c) * TILT;
       const p1x = sx + (rdx * c + rdy * s),  p1y = sy + (rdx * s - rdy * c) * TILT;
       const p2x = sx + (rdx * c - rdy * s),  p2y = sy + (rdx * s + rdy * c) * TILT;
       const p3x = sx + (-rdx * c - rdy * s), p3y = sy + (-rdx * s + rdy * c) * TILT;
+
+      if (fog === 0) {
+        ctx.fillStyle = '#0c0b0a';
+        ctx.beginPath();
+        ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(p3x, p3y);
+        ctx.closePath();
+        ctx.fill();
+        continue;
+      }
 
       // Cliff skirt when elevated
       if (t.elev > 0.3) {
@@ -1803,23 +2686,36 @@
       ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(p3x, p3y);
       ctx.closePath();
       ctx.fill();
+
+      if (fog === 1) {
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.46)';
+        ctx.beginPath();
+        ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(p3x, p3y);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
 
-    // 2. Build renderable list of all stacked objects (props, buildings, units, merchant)
+    // 2. Build renderable list of all stacked objects (respecting Fog of War)
     const renderList = [];
     for (const p of state.props) {
+      const fog = getFogAt(p.x, p.y);
+      if (fog === 0) continue;
+      if (p.kind === 'otter' && fog < 2) continue;
       const t = tileAt(p.x, p.y);
       const pos = worldToScreen(p.x, p.y, t.elev);
       if (Math.abs(pos.sx - canvas.width * 0.5) > halfW || Math.abs(pos.sy - canvas.height * 0.5) > halfH) continue;
-      renderList.push({ kind: 'prop', obj: p, ...pos });
+      renderList.push({ kind: 'prop', obj: p, fog, ...pos });
     }
     for (const b of state.buildings) {
+      if (b.faction !== state.playerFaction && !isAllied(state.playerFaction, b.faction) && !isVisibleToPlayer(b.x, b.y)) continue;
       const t = tileAt(b.x, b.y);
       const pos = worldToScreen(b.x, b.y, t.elev);
       if (Math.abs(pos.sx - canvas.width * 0.5) > halfW || Math.abs(pos.sy - canvas.height * 0.5) > halfH) continue;
       renderList.push({ kind: 'building', obj: b, ...pos });
     }
     for (const u of state.units) {
+      if (u.faction !== state.playerFaction && !isAllied(state.playerFaction, u.faction) && !isVisibleToPlayer(u.x, u.y)) continue;
       const t = tileAt(u.x, u.y);
       const pos = worldToScreen(u.x, u.y, t.elev);
       if (Math.abs(pos.sx - canvas.width * 0.5) > halfW || Math.abs(pos.sy - canvas.height * 0.5) > halfH) continue;
@@ -1840,7 +2736,9 @@
         const slices = SpriteStacks[obj.kind];
         const ratio = obj.maxAmount ? Math.max(0.25, obj.amount / obj.maxAmount) : 1;
         const maxSl = Math.max(2, Math.ceil(slices.length * ratio));
+        if (item.fog === 1) ctx.globalAlpha = 0.55;
         drawSpriteStack(slices, sx, sy, spriteScale, state.cam.angle, maxSl);
+        ctx.globalAlpha = 1;
       } else if (kind === 'merchant') {
         drawSpriteStack(SpriteStacks.merchant, sx, sy, spriteScale * 1.1, state.cam.angle + 0.4);
         ctx.fillStyle = '#f5d061';
@@ -1852,19 +2750,69 @@
         const slices = SpriteStacks[obj.faction][obj.type];
         const maxSl = Math.max(2, Math.ceil(slices.length * obj.progress));
         if (state.selectedIds.has(obj.id)) {
+          // Supply Aura visualization ring for supply buildings
+          if (def.supplyRadius && obj.faction === state.playerFaction) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(110, 218, 224, 0.35)';
+            ctx.setLineDash([7, 6]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, def.supplyRadius * TILE_PX * state.cam.zoom, def.supplyRadius * TILE_PX * state.cam.zoom * TILT, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
           ctx.strokeStyle = '#f0c451';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.ellipse(sx, sy, def.radius * TILE_PX * state.cam.zoom * 0.85, def.radius * TILE_PX * state.cam.zoom * 0.48, 0, 0, Math.PI * 2);
           ctx.stroke();
+          // Draw Rally Point line & flag if set
+          if (obj.rally && obj.faction === state.playerFaction) {
+            const rp = worldToScreen(obj.rally.x, obj.rally.y, tileAt(obj.rally.x, obj.rally.y).elev);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(240, 196, 81, 0.85)';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(rp.sx, rp.sy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f0c451';
+            ctx.fillRect(rp.sx - 1, rp.sy - 14, 2, 14);
+            ctx.beginPath();
+            ctx.moveTo(rp.sx + 1, rp.sy - 14);
+            ctx.lineTo(rp.sx + 10, rp.sy - 10);
+            ctx.lineTo(rp.sx + 1, rp.sy - 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         }
         drawSpriteStack(slices, sx, sy, spriteScale * 1.15, state.cam.angle, maxSl);
+        const topBarY = sy - maxSl * 2.1 * state.cam.zoom - 12;
         if (obj.hp < obj.maxHp || obj.progress < 1 || state.selectedIds.has(obj.id)) {
-          drawHealthBar(sx, sy - maxSl * 2.1 * state.cam.zoom - 12, 34, obj.hp / obj.maxHp, state.factions[obj.faction].color);
+          drawHealthBar(sx, topBarY, 34, obj.hp / obj.maxHp, state.factions[obj.faction].color);
+        }
+        if (obj.faction === state.playerFaction && obj.trainQueue && obj.trainQueue.length > 0) {
+          const job = obj.trainQueue[0];
+          const pct = 1 - Math.max(0, job.timeLeft / job.totalTime);
+          drawHealthBar(sx, topBarY - 6, 34, pct, '#66d9ef');
         }
       } else if (kind === 'unit') {
         const slices = SpriteStacks[obj.faction][obj.type];
         if (state.selectedIds.has(obj.id)) {
+          const uDef = UNIT_DEFS[obj.type];
+          if (uDef.supplyRadius && obj.faction === state.playerFaction) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(110, 218, 224, 0.35)';
+            ctx.setLineDash([7, 6]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, uDef.supplyRadius * TILE_PX * state.cam.zoom, uDef.supplyRadius * TILE_PX * state.cam.zoom * TILT, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
           ctx.strokeStyle = '#8ef595';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -1884,8 +2832,9 @@
       }
     }
 
-    // 4. Projectiles & Floating Particles
+    // 4. Projectiles & Floating Particles (respecting Fog of War)
     for (const p of state.projectiles) {
+      if (!isVisibleToPlayer(p.x, p.y)) continue;
       const pos = worldToScreen(p.x, p.y, 1.5);
       ctx.fillStyle = p.color;
       ctx.beginPath();
@@ -1893,6 +2842,7 @@
       ctx.fill();
     }
     for (const pt of state.particles) {
+      if (!isVisibleToPlayer(pt.x, pt.y)) continue;
       const pos = worldToScreen(pt.x, pt.y, pt.z);
       ctx.globalAlpha = Math.max(0, pt.life);
       ctx.fillStyle = pt.color;
@@ -1902,6 +2852,21 @@
       ctx.globalAlpha = 1;
     }
 
+    // 4B. Ground Click Ripples
+    for (const rp of state.ripples) {
+      const pos = worldToScreen(rp.x, rp.y, tileAt(rp.x, rp.y).elev);
+      const prog = 1 - rp.life / rp.maxLife;
+      const rad = (6 + prog * 18) * state.cam.zoom;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, rp.life / rp.maxLife);
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(pos.sx, pos.sy, rad, rad * TILT, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 5. Building Placement Ghost
     if (state.buildMode) {
       const def = BUILDING_DEFS[state.buildMode];
@@ -1909,6 +2874,15 @@
       const valid = canPlaceBuilding(state.buildMode, state.mouse.wx, state.mouse.wy);
       const pos = worldToScreen(state.mouse.wx, state.mouse.wy, t.elev);
       ctx.save();
+      if (def.supplyRadius) {
+        ctx.strokeStyle = 'rgba(110, 218, 224, 0.42)';
+        ctx.setLineDash([7, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(pos.sx, pos.sy, def.supplyRadius * TILE_PX * state.cam.zoom, def.supplyRadius * TILE_PX * state.cam.zoom * TILT, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       ctx.globalAlpha = 0.65;
       drawSpriteStack(SpriteStacks[state.playerFaction][state.buildMode], pos.sx, pos.sy, spriteScale * 1.15, state.cam.angle);
       ctx.strokeStyle = valid ? '#72f085' : '#ff5e54';
@@ -1966,15 +2940,27 @@
     const sx = mw / MAP_SIZE, sy = mh / MAP_SIZE;
     for (let y = 0; y < MAP_SIZE; y++) {
       for (let x = 0; x < MAP_SIZE; x++) {
-        miniCtx.fillStyle = TERRAIN_COLORS[state.map[y][x].type];
-        miniCtx.fillRect(x * sx, y * sy, sx + 0.5, sy + 0.5);
+        const fog = state.started ? state.fogState[y * MAP_SIZE + x] : 2;
+        if (fog === 0) {
+          miniCtx.fillStyle = '#0c0b0a';
+          miniCtx.fillRect(x * sx, y * sy, sx + 0.5, sy + 0.5);
+        } else {
+          miniCtx.fillStyle = TERRAIN_COLORS[state.map[y][x].type];
+          miniCtx.fillRect(x * sx, y * sy, sx + 0.5, sy + 0.5);
+          if (fog === 1) {
+            miniCtx.fillStyle = 'rgba(10, 12, 16, 0.5)';
+            miniCtx.fillRect(x * sx, y * sy, sx + 0.5, sy + 0.5);
+          }
+        }
       }
     }
     for (const b of state.buildings) {
+      if (b.faction !== state.playerFaction && !isAllied(state.playerFaction, b.faction) && !isVisibleToPlayer(b.x, b.y)) continue;
       miniCtx.fillStyle = state.factions[b.faction].color;
       miniCtx.fillRect(b.x * sx - 2, b.y * sy - 2, 4.5, 4.5);
     }
     for (const u of state.units) {
+      if (u.faction !== state.playerFaction && !isAllied(state.playerFaction, u.faction) && !isVisibleToPlayer(u.x, u.y)) continue;
       miniCtx.fillStyle = state.factions[u.faction].accent;
       miniCtx.fillRect(u.x * sx - 1, u.y * sy - 1, 2.5, 2.5);
     }
@@ -1982,10 +2968,29 @@
       miniCtx.fillStyle = '#fff180';
       miniCtx.fillRect(state.merchant.x * sx - 2.5, state.merchant.y * sy - 2.5, 5, 5);
     }
-    // Camera box indicator
+    // Under-attack pulsing pings
+    for (const pg of state.pings) {
+      const prog = 1 - pg.life / pg.maxLife;
+      const rad = 3 + ((prog * 3) % 1) * 10;
+      miniCtx.save();
+      miniCtx.strokeStyle = pg.color;
+      miniCtx.globalAlpha = Math.max(0.15, pg.life / pg.maxLife);
+      miniCtx.lineWidth = 1.6;
+      miniCtx.beginPath();
+      miniCtx.arc(pg.x * sx, pg.y * sy, rad, 0, Math.PI * 2);
+      miniCtx.stroke();
+      miniCtx.restore();
+    }
+    // Rotated Camera viewport box matching state.cam.angle
+    miniCtx.save();
+    miniCtx.translate(state.cam.x * sx, state.cam.y * sy);
+    miniCtx.rotate(-state.cam.angle);
+    const boxW = Math.min(mw * 0.65, (canvas.width / (TILE_PX * state.cam.zoom)) * sx);
+    const boxH = Math.min(mh * 0.65, (canvas.height / (TILE_PX * state.cam.zoom * TILT)) * sy);
     miniCtx.strokeStyle = '#ffffff';
     miniCtx.lineWidth = 1.2;
-    miniCtx.strokeRect(state.cam.x * sx - 12, state.cam.y * sy - 10, 24, 20);
+    miniCtx.strokeRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH);
+    miniCtx.restore();
   }
 
   // =========================================================================
@@ -2015,13 +3020,33 @@
     return true;
   }
 
-  function handleRightClick(wx, wy) {
-    if (state.buildMode) {
+  function handleRightClick(wx, wy, mx, my) {
+    if (state.buildMode || state.attackMoveMode) {
       state.buildMode = null;
+      state.attackMoveMode = false;
+      canvas.style.cursor = 'default';
       refreshCommandPanel();
+      updateSelectionPanel();
       return;
     }
+
+    // Check if player production building(s) are selected -> set Rally Point
+    const selBuildings = state.buildings.filter(b =>
+      state.selectedIds.has(b.id) && b.faction === state.playerFaction && (BUILDING_DEFS[b.type].trainable || []).length > 0
+    );
     const selUnits = state.units.filter(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction);
+
+    if (selUnits.length === 0 && selBuildings.length > 0) {
+      const prop = pickPropAtScreen(mx, my, p => p.amount > 0);
+      selBuildings.forEach(b => {
+        b.rally = prop
+          ? { x: prop.x, y: prop.y, targetId: prop.id }
+          : { x: Math.max(1, Math.min(MAP_SIZE - 1, wx)), y: Math.max(1, Math.min(MAP_SIZE - 1, wy)), targetId: null };
+      });
+      AudioFX.play('click');
+      addToast(`🚩 Rally point set for ${selBuildings.length === 1 ? BUILDING_DEFS[selBuildings[0].type].short : selBuildings.length + ' buildings'}.`);
+      return;
+    }
     if (selUnits.length === 0) return;
 
     AudioFX.play('click');
@@ -2030,14 +3055,14 @@
     if (state.merchant && Math.hypot(state.merchant.x - wx, state.merchant.y - wy) < 2.2) {
       let sent = 0;
       selUnits.forEach(u => {
-        if (UNIT_DEFS[u.type].naval) { u.order = 'trade'; sent++; }
+        if (UNIT_DEFS[u.type].naval) { u.order = 'trade'; u.resumeAttackMove = false; u.path = []; sent++; }
       });
       if (sent > 0) { addToast('⛵ Sending vessel to trade Pelts at the Boston Merchant Brig.'); return; }
     }
 
-    // Check enemy unit or building click
-    const enemyTarget = state.units.find(u => u.faction !== state.playerFaction && Math.hypot(u.x - wx, u.y - wy) < 1.3) ||
-                        state.buildings.find(b => b.faction !== state.playerFaction && Math.hypot(b.x - wx, b.y - wy) < BUILDING_DEFS[b.type].radius + 0.6);
+    // Check enemy unit or building click (screen-space picking for elevation accuracy)
+    const enemyTarget = pickUnitAtScreen(mx, my, u => u.faction !== state.playerFaction) ||
+                        pickBuildingAtScreen(mx, my, b => b.faction !== state.playerFaction);
     if (enemyTarget) {
       if (!isHostile(state.playerFaction, enemyTarget.faction)) {
         const rel = getRel(state.playerFaction, enemyTarget.faction);
@@ -2045,36 +3070,74 @@
         rel.trust = Math.max(0, rel.trust - 35);
         addToast(`⚔️ Hostilities opened with ${state.factions[enemyTarget.faction].name}!`);
       }
-      selUnits.forEach(u => { u.order = 'attack'; u.targetId = enemyTarget.id; });
+      state.ripples.push({ x: enemyTarget.x, y: enemyTarget.y, life: 0.45, maxLife: 0.45, color: '#ff5e54' });
+      selUnits.forEach(u => { u.order = 'attack'; u.targetId = enemyTarget.id; u.resumeAttackMove = false; u.path = []; });
       return;
     }
 
-    // Check friendly unfinished building
-    const unfin = state.buildings.find(b => b.faction === state.playerFaction && b.progress < 1 && Math.hypot(b.x - wx, b.y - wy) < BUILDING_DEFS[b.type].radius + 0.7);
+    // Check friendly unfinished building -> build; or damaged completed building -> repair
+    const unfin = pickBuildingAtScreen(mx, my, b => b.faction === state.playerFaction && b.progress < 1);
     if (unfin) {
-      selUnits.filter(u => UNIT_DEFS[u.type].canBuild).forEach(u => { u.order = 'build'; u.targetId = unfin.id; });
+      selUnits.filter(u => UNIT_DEFS[u.type].canBuild).forEach(u => { u.order = 'build'; u.targetId = unfin.id; u.resumeAttackMove = false; u.path = []; });
       return;
+    }
+    const damaged = pickBuildingAtScreen(mx, my, b => b.faction === state.playerFaction && b.progress >= 1 && b.hp < b.maxHp);
+    if (damaged) {
+      const workers = selUnits.filter(u => UNIT_DEFS[u.type].canBuild);
+      if (workers.length > 0) {
+        workers.forEach(u => { u.order = 'repair'; u.targetId = damaged.id; u.resumeAttackMove = false; u.path = []; });
+        addToast(`🔧 Repairing ${BUILDING_DEFS[damaged.type].short}...`);
+        return;
+      }
     }
 
     // Check resource prop click
-    const prop = state.props.find(p => p.amount > 0 && Math.hypot(p.x - wx, p.y - wy) < 1.5);
+    const prop = pickPropAtScreen(mx, my, p => p.amount > 0);
     if (prop) {
       selUnits.forEach(u => {
-        if (prop.kind === 'redwood' && UNIT_DEFS[u.type].canGather) { u.order = 'gather'; u.targetId = prop.id; }
-        else if (prop.kind === 'otter' && UNIT_DEFS[u.type].canGatherSea) { u.order = 'gather'; u.targetId = prop.id; }
+        if (prop.kind === 'redwood' && UNIT_DEFS[u.type].canGather) { u.order = 'gather'; u.targetId = prop.id; u.resumeAttackMove = false; u.path = []; }
+        else if (prop.kind === 'otter' && UNIT_DEFS[u.type].canGatherSea) { u.order = 'gather'; u.targetId = prop.id; u.resumeAttackMove = false; u.path = []; }
       });
       return;
     }
 
-    // Otherwise Move in small formation
+    // Otherwise Move in small formation + green ground ripple
+    state.ripples.push({ x: wx, y: wy, life: 0.45, maxLife: 0.45, color: '#72f085' });
     selUnits.forEach((u, idx) => {
       const ang = (idx / Math.max(1, selUnits.length)) * Math.PI * 2;
       const rad = selUnits.length > 1 ? 0.9 : 0;
+      const tx = Math.max(1, Math.min(MAP_SIZE - 1, wx + Math.cos(ang) * rad));
+      const ty = Math.max(1, Math.min(MAP_SIZE - 1, wy + Math.sin(ang) * rad));
       u.order = 'move';
-      u.targetX = Math.max(1, Math.min(MAP_SIZE - 1, wx + Math.cos(ang) * rad));
-      u.targetY = Math.max(1, Math.min(MAP_SIZE - 1, wy + Math.sin(ang) * rad));
+      u.resumeAttackMove = false;
+      u.targetX = tx; u.targetY = ty;
+      u.guardX = tx; u.guardY = ty;
       u.targetId = null;
+      u.path = [];
+      u.repathTimer = 0;
     });
+  }
+
+  function issueAttackMove(wx, wy) {
+    const selUnits = state.units.filter(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction);
+    if (selUnits.length === 0) return;
+    AudioFX.play('click');
+    state.ripples.push({ x: wx, y: wy, life: 0.55, maxLife: 0.55, color: '#ff6e54' });
+    selUnits.forEach((u, idx) => {
+      const ang = (idx / Math.max(1, selUnits.length)) * Math.PI * 2;
+      const rad = selUnits.length > 1 ? 0.9 : 0;
+      const tx = Math.max(1, Math.min(MAP_SIZE - 1, wx + Math.cos(ang) * rad));
+      const ty = Math.max(1, Math.min(MAP_SIZE - 1, wy + Math.sin(ang) * rad));
+      u.order = 'attackMove';
+      u.resumeAttackMove = true;
+      u.attackMoveX = tx; u.attackMoveY = ty;
+      u.targetX = tx; u.targetY = ty;
+      u.guardX = tx; u.guardY = ty;
+      u.targetId = null;
+      u.path = [];
+      u.repathTimer = 0;
+    });
+    state.particles.push({ x: wx, y: wy, z: tileAt(wx, wy).elev + 0.6, life: 0.75, color: '#ff7854', text: '⚔ Attack-Move' });
   }
 
   function updateTopBar() {
@@ -2089,7 +3152,15 @@
     document.getElementById('era-label').textContent = ERAS[f.era - 1].name;
 
     const wEl = document.getElementById('weather-label');
-    wEl.textContent = state.weather === 'fog' ? '🌫️ Marine Fog' : (state.weather === 'storm' ? '🌧️ Winter Storm' : '☀️ Clear Coast');
+    const wSecs = Math.max(0, Math.ceil(state.weatherTimer));
+    wEl.textContent = (state.weather === 'fog' ? '🌫️ Marine Fog' : (state.weather === 'storm' ? '🌧️ Winter Storm' : '☀️ Clear Coast')) + ` (${wSecs}s)`;
+
+    const vEl = document.getElementById('victory-label');
+    if (vEl) {
+      const rivalsLeft = FACTIONS.filter(x => x.id !== state.playerFaction && !state.factions[x.id].defeated).length;
+      const alliesCount = FACTIONS.filter(x => x.id !== state.playerFaction && !state.factions[x.id].defeated && getRel(state.playerFaction, x.id).status === 'allied').length;
+      vEl.textContent = `🏆 ${rivalsLeft} Rivals • ${Math.floor(f.res.silver)}/1200S • ${alliesCount}/2 Allies`;
+    }
 
     const eraBtn = document.getElementById('btn-era');
     if (f.era >= 4) {
@@ -2110,7 +3181,9 @@
     const selected = [...state.selectedIds].map(findEntityById).filter(Boolean);
     if (selected.length === 0) {
       titleEl.textContent = state.started ? state.factions[state.playerFaction].name : 'Fort Ross Coastline';
-      subEl.textContent = state.buildMode ? `Placing ${BUILDING_DEFS[state.buildMode].name} (Left-click)` : 'Click or drag-select units & buildings';
+      subEl.textContent = state.buildMode
+        ? `Placing ${BUILDING_DEFS[state.buildMode].name} (Left-click)`
+        : (state.attackMoveMode ? 'Attack-Move: Left-click destination (Esc to cancel)' : 'Click or drag-select units & buildings');
       statsEl.innerHTML = `<span class="stat-tag">Zone: Bay • Cove • Bluff • Hillsides</span>`;
       return;
     }
@@ -2120,26 +3193,50 @@
       if (e.isBuilding) {
         const def = BUILDING_DEFS[e.type];
         titleEl.textContent = def.name;
-        subEl.textContent = fac.name;
+        subEl.textContent = fac.name + ((e.faction === state.playerFaction && (def.trainable || []).length > 0) ? ' • Right-click map to set Rally' : '');
+        let qHtml = '';
+        if (e.faction === state.playerFaction && e.trainQueue && e.trainQueue.length > 0) {
+          const job = e.trainQueue[0];
+          const pct = Math.round((1 - Math.max(0, job.timeLeft / job.totalTime)) * 100);
+          qHtml = `<span class="stat-tag" data-cancel-q="${e.id}" style="cursor:pointer;border-color:#66d9ef;color:#9ee8f5" title="Click to cancel last queued unit">⏳ ${UNIT_DEFS[job.type].name.split(' ').slice(-1)[0]} ${pct}% (${e.trainQueue.length}) ✕</span>`;
+        }
         statsEl.innerHTML = `
           <span class="stat-tag">HP: ${Math.ceil(e.hp)}/${e.maxHp}</span>
           ${e.progress < 1 ? `<span class="stat-tag">Building: ${Math.round(e.progress * 100)}%</span>` : ''}
-          ${def.supplyRadius ? `<span class="stat-tag">Supply Aura: ${def.supplyRadius}</span>` : ''}
+          ${def.supplyRadius ? `<span class="stat-tag">Supply: ${def.supplyRadius}</span>` : ''}
           ${def.attack ? `<span class="stat-tag">Cannon: ${def.attack}</span>` : ''}
+          ${qHtml}
         `;
+        const cancelEl = statsEl.querySelector('[data-cancel-q]');
+        if (cancelEl) {
+          cancelEl.addEventListener('click', () => {
+            if (e.trainQueue && e.trainQueue.length > 0) {
+              const removed = e.trainQueue.pop();
+              refund(state.playerFaction, UNIT_DEFS[removed.type].cost);
+              AudioFX.play('click');
+              addToast(`Cancelled ${UNIT_DEFS[removed.type].name} training (resources refunded).`);
+              updateTopBar();
+              updateSelectionPanel();
+              refreshCommandPanel();
+            }
+          });
+        }
       } else {
         const def = UNIT_DEFS[e.type];
         titleEl.textContent = def.name;
-        subEl.textContent = `${fac.name} • ${e.order}`;
+        subEl.textContent = state.attackMoveMode
+          ? 'Attack-Move: Left-click destination (Esc to cancel)'
+          : `${fac.name} • ${e.order} • ${e.stance || 'aggressive'}`;
         statsEl.innerHTML = `
           <span class="stat-tag">HP: ${Math.ceil(e.hp)}/${e.maxHp}</span>
           <span class="stat-tag">Atk: ${def.attack}</span>
+          <span class="stat-tag">Sight: ${def.sight || 7}</span>
           <span class="stat-tag">${e.inSupply ? '✓ Supplied' : '⚠ Out of Supply'}</span>
         `;
       }
     } else {
       titleEl.textContent = `${selected.length} Units Selected`;
-      subEl.textContent = 'Ready for tactical orders';
+      subEl.textContent = state.attackMoveMode ? 'Attack-Move: Left-click destination (Esc to cancel)' : 'Ready for tactical orders';
       const unsupplied = selected.filter(e => !e.isBuilding && !e.inSupply).length;
       statsEl.innerHTML = `
         <span class="stat-tag">Combined Group</span>
@@ -2154,18 +3251,43 @@
     grid.innerHTML = '';
     const pFac = state.factions[state.playerFaction];
 
+    function missingResText(cost) {
+      if (!cost) return '';
+      const r = pFac.res;
+      const miss = [];
+      if ((cost.timber || 0) > r.timber) miss.push(`${Math.ceil(cost.timber - r.timber)} Timber`);
+      if ((cost.food || 0) > r.food) miss.push(`${Math.ceil(cost.food - r.food)} Food`);
+      if ((cost.pelts || 0) > r.pelts) miss.push(`${Math.ceil(cost.pelts - r.pelts)} Pelts`);
+      if ((cost.silver || 0) > r.silver) miss.push(`${Math.ceil(cost.silver - r.silver)} Silver`);
+      return miss.length ? `Need ${miss.join(', ')}` : '';
+    }
+
     if (state.activeTab === 'build') {
-      const keys = ['warehouse', 'blockhouse', 'farm', 'shipyard', 'chapel', 'windmill', 'wall'];
+      const keys = ['warehouse', 'blockhouse', 'farm', 'shipyard', 'chapel', 'windmill', 'wall', 'gate'];
       keys.forEach(k => {
         const def = BUILDING_DEFS[k];
         const btn = document.createElement('button');
         btn.className = 'cmd-btn' + (state.buildMode === k ? ' active-mode' : '');
         const locked = pFac.era < def.era;
-        btn.disabled = locked || !canAfford(state.playerFaction, def.cost);
+        const afford = canAfford(state.playerFaction, def.cost);
+        btn.disabled = locked || !afford;
         const costStr = `${def.cost.timber}T` + (def.cost.silver ? ` ${def.cost.silver}S` : '');
+        const extras = [
+          `HP ${def.hp}`,
+          def.popBonus ? `+${def.popBonus} Pop` : '',
+          def.supplyRadius ? `Supply ${def.supplyRadius}` : '',
+          def.passiveFood ? `+${def.passiveFood} Food/s` : '',
+          def.passiveSilver ? `+${def.passiveSilver} Silver/s` : '',
+          def.isGate ? 'Allies pass, blocks enemies' : '',
+          k === 'wall' || k === 'gate' ? 'Hold Shift to place multiple' : ''
+        ].filter(Boolean).join(' • ');
+        const why = locked ? `Requires Era ${def.era}` : (!afford ? missingResText(def.cost) : 'Click to place');
+        btn.title = `${def.name} (${extras}) — ${why}`;
         btn.innerHTML = `<span class="cmd-name">${def.short}</span><span class="cmd-cost">${locked ? `Era ${def.era}` : costStr}</span>`;
         btn.addEventListener('click', () => {
           AudioFX.play('click');
+          state.attackMoveMode = false;
+          canvas.style.cursor = 'default';
           state.buildMode = state.buildMode === k ? null : k;
           refreshCommandPanel();
           updateSelectionPanel();
@@ -2174,42 +3296,86 @@
       });
     } else if (state.activeTab === 'train') {
       const pop = getPopInfo(state.playerFaction);
-      const keys = ['worker', 'scout', 'bowman', 'musketeer', 'lancer', 'baidarka', 'sloop', 'brig'];
+      const uniqueMap = { russia: 'cannon', kashaya: 'stalker', unangan: 'raider', california: 'vaquero' };
+      const keys = ['worker', 'scout', 'bowman', 'musketeer', 'lancer', uniqueMap[state.playerFaction], 'baidarka', 'sloop', 'brig'];
+      const pickSpawner = (unitKey) => {
+        const def = UNIT_DEFS[unitKey];
+        const candidates = state.buildings.filter(b =>
+          b.faction === state.playerFaction && b.progress >= 1 &&
+          (def.naval ? b.type === 'shipyard' : ((BUILDING_DEFS[b.type].trainable || []).includes(unitKey) || b.type === 'hq'))
+        );
+        if (candidates.length === 0) return null;
+        // Prefer currently selected valid building with room in queue
+        const selValid = candidates.find(b => state.selectedIds.has(b.id) && (b.trainQueue ? b.trainQueue.length : 0) < 5);
+        if (selValid) return selValid;
+        // Otherwise pick spawner with shortest queue
+        candidates.sort((a, b) => (a.trainQueue ? a.trainQueue.length : 0) - (b.trainQueue ? b.trainQueue.length : 0));
+        return candidates[0];
+      };
       keys.forEach(k => {
         const def = UNIT_DEFS[k];
         const btn = document.createElement('button');
         btn.className = 'cmd-btn';
         const locked = pFac.era < def.era;
-        const needShipyard = def.naval && !state.buildings.some(b => b.faction === state.playerFaction && b.type === 'shipyard' && b.progress >= 1);
-        btn.disabled = locked || needShipyard || pop.used >= pop.cap || !canAfford(state.playerFaction, def.cost);
-        const costStr = `${def.cost.food ? def.cost.food + 'F ' : ''}${def.cost.timber ? def.cost.timber + 'T ' : ''}${def.cost.silver ? def.cost.silver + 'S' : ''}`.trim();
-        btn.innerHTML = `<span class="cmd-name">${def.name.split(' ').slice(-1)[0]}</span><span class="cmd-cost">${locked ? `Era ${def.era}` : (needShipyard ? 'Need Shipyard' : costStr)}</span>`;
+        const spawner = pickSpawner(k);
+        const needShipyard = def.naval && !spawner;
+        const queueFull = spawner && spawner.trainQueue && spawner.trainQueue.length >= 5;
+        const afford = canAfford(state.playerFaction, def.cost);
+        const queuedCount = state.buildings
+          .filter(b => b.faction === state.playerFaction && b.trainQueue)
+          .reduce((acc, b) => acc + b.trainQueue.filter(q => q.type === k).length, 0);
+        btn.disabled = locked || !spawner || queueFull || pop.used >= pop.cap || !afford;
+        const costStr = `${def.cost.food ? def.cost.food + 'F ' : ''}${def.cost.timber ? def.cost.timber + 'T ' : ''}${def.cost.pelts ? def.cost.pelts + 'P ' : ''}${def.cost.silver ? def.cost.silver + 'S' : ''}`.trim();
+        const traits = [
+          `HP ${def.hp}`, `Atk ${def.attack}`, `Sight ${def.sight || 7}`,
+          def.melee ? 'Melee' : `Rng ${def.range}`,
+          def.amphibious ? 'Amphibious (Land+Sea)' : '',
+          def.siegeBonus ? 'Siege Bonus' : '',
+          def.factionOnly ? '★ Unique' : ''
+        ].filter(Boolean).join(' • ');
+        const why = locked ? `Requires Era ${def.era}` : (needShipyard ? 'Build a Cove Shipyard first' : (pop.used >= pop.cap ? 'Pop cap reached (build Magazin/Farm)' : (queueFull ? 'Training queue full' : (!afford ? missingResText(def.cost) : 'Click to queue'))));
+        btn.title = `${def.name} (${traits}) — ${why}`;
+        btn.innerHTML = `<span class="cmd-name">${def.factionOnly ? '★ ' : ''}${def.name.split(' ').slice(-1)[0]}${queuedCount ? ` (${queuedCount})` : ''}</span><span class="cmd-cost">${locked ? `Era ${def.era}` : (needShipyard ? 'Need Shipyard' : `${costStr} • ${def.trainTime}s`)}</span>`;
         btn.addEventListener('click', () => {
-          if (pop.used >= pop.cap) return;
-          const spawner = def.naval
-            ? state.buildings.find(b => b.faction === state.playerFaction && b.type === 'shipyard' && b.progress >= 1)
-            : (state.buildings.find(b => b.faction === state.playerFaction && b.type === 'blockhouse' && b.progress >= 1) ||
-               state.buildings.find(b => b.faction === state.playerFaction && b.type === 'hq'));
-          if (!spawner) { addToast('No valid training building available.'); return; }
-          spend(state.playerFaction, def.cost);
-          // Find valid spawn spot (water for naval, land for ground)
-          let sx = spawner.x, sy = spawner.y + 2.2;
-          for (let r = 1.5; r <= 5; r += 0.7) {
-            for (let a = 0; a < Math.PI * 2; a += 0.6) {
-              const cx = spawner.x + Math.cos(a) * r, cy = spawner.y + Math.sin(a) * r;
-              if (def.naval ? isWater(tileAt(cx, cy)) : !isWater(tileAt(cx, cy))) { sx = cx; sy = cy; r = 99; break; }
-            }
+          const targetSpawner = pickSpawner(k);
+          if (!targetSpawner) { addToast('No valid training building available.'); return; }
+          if (!queueUnitTraining(targetSpawner, k)) {
+            addToast(getPopInfo(state.playerFaction).used >= getPopInfo(state.playerFaction).cap ? 'Population cap reached.' : 'Training queue full or insufficient resources.');
+            return;
           }
-          spawnUnit(state.playerFaction, k, sx, sy);
           AudioFX.play('click');
-          addToast(`Trained ${def.name}.`);
+          addToast(`⏳ Queued ${def.name} at ${BUILDING_DEFS[targetSpawner.type].short} (${def.trainTime}s).`);
           updateTopBar();
+          updateSelectionPanel();
           refreshCommandPanel();
         });
         grid.appendChild(btn);
       });
     } else {
+      const setSelectedStance = (stance) => {
+        const units = state.units.filter(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction);
+        if (!units.length) { addToast('Select units first to change stance.'); return; }
+        units.forEach(u => {
+          u.stance = stance;
+          u.guardX = u.x; u.guardY = u.y;
+          if (stance === 'hold') { u.order = 'idle'; u.targetId = null; u.path = []; u.resumeAttackMove = false; }
+        });
+        addToast(`🛡️ Set ${units.length} unit(s) to ${stance.toUpperCase()} stance.`);
+        updateSelectionPanel();
+      };
       const actions = [
+        { name: 'Attack-Move (F)', sub: 'Engage on route', active: state.attackMoveMode, fn: () => {
+          const hasUnits = state.units.some(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction);
+          if (!hasUnits) { addToast('Select units first to issue Attack-Move.'); return; }
+          state.buildMode = null;
+          state.attackMoveMode = !state.attackMoveMode;
+          canvas.style.cursor = state.attackMoveMode ? 'crosshair' : 'default';
+          refreshCommandPanel();
+          updateSelectionPanel();
+        }},
+        { name: 'Stance: Aggressive', sub: 'Chase hostiles', fn: () => setSelectedStance('aggressive') },
+        { name: 'Stance: Defensive', sub: 'Guard area', fn: () => setSelectedStance('defensive') },
+        { name: 'Stance: Hold', sub: 'Hold position', fn: () => setSelectedStance('hold') },
         { name: 'Select All Military', sub: 'Land + Sea', fn: () => {
           state.selectedIds.clear();
           state.units.filter(u => u.faction === state.playerFaction && !UNIT_DEFS[u.type].canGather).forEach(u => state.selectedIds.add(u.id));
@@ -2223,29 +3389,20 @@
         { name: 'Trade at Bay', sub: 'Send ships', fn: () => {
           if (!state.merchant) { addToast('No Boston Merchant Brig anchored in Bodega Bay right now.'); return; }
           const ships = state.units.filter(u => u.faction === state.playerFaction && UNIT_DEFS[u.type].naval);
-          ships.forEach(s => { s.order = 'trade'; });
+          ships.forEach(s => { s.order = 'trade'; s.path = []; });
           addToast(ships.length ? `Sent ${ships.length} vessel(s) to trade at Bodega Bay.` : 'Build a Shipyard & Baidarka or Sloop first.');
         }},
-        { name: 'Sell 30 Pelts', sub: '+75 Silver', fn: () => {
+        { name: 'Local Export (30P)', sub: '+45S (Brig: +75S)', fn: () => {
           if (pFac.res.pelts < 30) { addToast('Need at least 30 Pelts to export.'); return; }
-          pFac.res.pelts -= 30; pFac.res.silver += 75;
+          pFac.res.pelts -= 30; pFac.res.silver += 45;
           AudioFX.play('build');
-          addToast('🪙 Exported 30 Pelts for +75 Silver.');
+          addToast('🪙 Local export: 30 Pelts for +45 Silver (Send ships to the Boston Merchant Brig for better rates!).');
           updateTopBar();
-        }},
-        { name: 'Buy 80 Timber', sub: '-45 Silver', fn: () => {
-          if (pFac.res.silver < 45) { addToast('Need 45 Silver.'); return; }
-          pFac.res.silver -= 45; pFac.res.timber += 80;
-          AudioFX.play('click');
-          updateTopBar();
-        }},
-        { name: 'Stop Selected', sub: 'Hold ground', fn: () => {
-          state.units.filter(u => state.selectedIds.has(u.id)).forEach(u => { u.order = 'idle'; u.targetId = null; });
         }}
       ];
       actions.forEach(act => {
         const btn = document.createElement('button');
-        btn.className = 'cmd-btn';
+        btn.className = 'cmd-btn' + (act.active ? ' active-mode' : '');
         btn.innerHTML = `<span class="cmd-name">${act.name}</span><span class="cmd-cost">${act.sub}</span>`;
         btn.addEventListener('click', () => { AudioFX.play('click'); act.fn(); });
         grid.appendChild(btn);
@@ -2287,13 +3444,20 @@
           b.addEventListener('click', () => { fn(); renderDiplomacyModal(); updateTopBar(); });
           actDiv.appendChild(b);
         };
-        addBtn('Gift (50S)', () => {
+        const cd = Math.ceil(state.giftCooldowns[f.id] || 0);
+        const giftLabel = cd > 0 ? `Gift (${cd}s)` : 'Gift (50S)';
+        addBtn(giftLabel, () => {
+          if ((state.giftCooldowns[f.id] || 0) > 0) { addToast(`Must wait ${Math.ceil(state.giftCooldowns[f.id])}s before gifting ${f.name} again.`); return; }
           if (pFac.res.silver < 50) { addToast('Need 50 Silver to send a diplomatic gift.'); return; }
           pFac.res.silver -= 50;
-          rel.trust = Math.min(100, rel.trust + 22);
+          const cnt = state.giftCounts[f.id] || 0;
+          const gain = cnt === 0 ? 18 : (cnt === 1 ? 12 : 8);
+          state.giftCounts[f.id] = cnt + 1;
+          state.giftCooldowns[f.id] = 25;
+          rel.trust = Math.min(100, rel.trust + gain);
           if (rel.status === 'hostile' && rel.trust >= 45) rel.status = 'neutral';
           AudioFX.play('build');
-          addToast(`🎁 Sent gifts to ${f.name}. Trust is now ${rel.trust}.`);
+          addToast(`🎁 Sent gifts to ${f.name} (+${gain} Trust, now ${rel.trust}).`);
         });
         if (rel.status === 'neutral') {
           addBtn('Trade Pact', () => {
@@ -2404,9 +3568,9 @@
     document.getElementById('btn-help').addEventListener('click', () => {
       document.getElementById('help-title').textContent = "Commander's Field Guide";
       document.getElementById('help-body').innerHTML = `
-        <p><b>Camera &amp; Sprite-Stack Rotation:</b> Pan with <b>WASD / Arrows</b> or Middle-Drag. Rotate the 2.5D island 360° with <b>Q / E</b> or the ⟲ / ⟳ buttons. Zoom with Mouse Wheel or + / −.</p>
-        <p><b>Units &amp; Economy:</b> Left-drag to box-select units. Right-click Redwoods (land workers) or Sea Otter pods (baidarkas) to gather. Build a <b>Shipyard</b> on the Cove shore to launch Baidarkas, Trade Sloops, and Armed Brigs.</p>
-        <p><b>Advanced Tactics:</b> Keep units inside HQ, Magazin, or Sloop <b>Supply Auras</b>. High ground on the Bluff/Hillsides gives +25% ranged damage. Watch for <b>Marine Fog</b>—it slows bluff farms and causes black-powder misfires, giving bowmen an edge.</p>
+        <p><b>Camera &amp; Hotkeys:</b> Pan with <b>WASD / Arrows</b> or Middle-Drag. Rotate 360° with <b>Q / E</b>. Zoom with Wheel or + / −. <b>Ctrl+1–5</b> assigns Control Groups (<b>1–5</b> recalls, double-tap centers). <b>H</b> finds idle workers, <b>P</b> pauses, <b>X</b> stops units, <b>Tab</b> switches command tabs.</p>
+        <p><b>Units, Queues &amp; Rally Points:</b> Left-drag to box-select, <b>Shift-click</b> to add/remove, <b>double-click</b> a unit to select all visible of that type. Hold <b>Shift</b> while placing Stockades/Gates to build rows. Right-click a damaged friendly building with Workers to <b>repair</b> it. Select HQ/Blockhouse/Shipyard and right-click to set a <b>Rally Point</b>. Press <b>F</b> for <b>Attack-Move</b>, or right-click the minimap to move armies.</p>
+        <p><b>Combat, Factions &amp; Fog of War:</b> Each faction has a ★ unique Era II unit. Lancers/Vaqueros counter ranged, Musketeers pierce heavy/cavalry, Bowmen/Stalkers gain Hillside bonuses, and Brigs/Cannons deal siege splash. Explore with <b>Coastal Scouts</b>—Marine Fog shrinks vision and causes black-powder misfires. Otter pods regenerate if not hunted to zero!</p>
         <p><b>Victory Paths:</b> Destroy rival HQs, reach Era IV with <b>1,200 Silver</b>, or unite <b>2+ Allies</b> in Era IV.</p>
       `;
       document.getElementById('help-modal').classList.remove('hidden');
@@ -2440,14 +3604,78 @@
 
     // Keyboard
     window.addEventListener('keydown', e => {
-      state.keys[e.key.toLowerCase()] = true;
+      const k = e.key.toLowerCase();
+      state.keys[k] = true;
       if (e.key === ' ') {
         const hq = state.buildings.find(b => b.faction === state.playerFaction && b.type === 'hq');
         if (hq) { state.cam.x = hq.x; state.cam.y = hq.y; }
       }
-      if (e.key === 'Escape') {
+      if (!state.started) return;
+
+      // Control Groups (Ctrl+1..5 assign, 1..5 recall, double-tap center)
+      if (k >= '1' && k <= '5') {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const ids = [...state.selectedIds].filter(id => {
+            const ent = findEntityById(id);
+            return ent && ent.faction === state.playerFaction;
+          });
+          if (ids.length > 0) {
+            state.controlGroups[k] = new Set(ids);
+            addToast(`📌 Assigned Control Group ${k} (${ids.length} selected).`);
+          }
+        } else {
+          const grp = state.controlGroups[k];
+          if (grp && grp.size > 0) {
+            const alive = [...grp].map(findEntityById).filter(Boolean);
+            if (alive.length > 0) {
+              state.selectedIds = new Set(alive.map(x => x.id));
+              const now = performance.now();
+              if (state.lastGroupKey.key === k && now - state.lastGroupKey.time < 420) {
+                state.cam.x = alive[0].x; state.cam.y = alive[0].y;
+              }
+              state.lastGroupKey = { key: k, time: now };
+              updateSelectionPanel();
+            }
+          }
+        }
+        return;
+      }
+
+      if (k === 'h') {
+        const idleW = state.units.find(u => u.faction === state.playerFaction && (UNIT_DEFS[u.type].canGather || UNIT_DEFS[u.type].canGatherSea) && u.order === 'idle');
+        if (idleW) {
+          state.selectedIds = new Set([idleW.id]);
+          state.cam.x = idleW.x; state.cam.y = idleW.y;
+          updateSelectionPanel();
+        } else {
+          addToast('No idle workers right now.');
+        }
+      } else if (k === 'p') {
+        document.getElementById('btn-pause').click();
+      } else if (k === 'x') {
+        state.units.filter(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction).forEach(u => {
+          u.order = 'idle'; u.targetId = null; u.path = []; u.resumeAttackMove = false;
+        });
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const tabs = ['build', 'train', 'orders'];
+        selectCmdTab(tabs[(tabs.indexOf(state.activeTab) + 1) % tabs.length]);
+      } else if (k === 'f' || (k === 'a' && e.shiftKey)) {
+        const hasUnits = state.units.some(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction);
+        if (hasUnits) {
+          state.buildMode = null;
+          state.attackMoveMode = !state.attackMoveMode;
+          canvas.style.cursor = state.attackMoveMode ? 'crosshair' : 'default';
+          refreshCommandPanel();
+          updateSelectionPanel();
+        }
+      } else if (e.key === 'Escape') {
         state.buildMode = null;
+        state.attackMoveMode = false;
+        canvas.style.cursor = 'default';
         refreshCommandPanel();
+        updateSelectionPanel();
       }
     });
     window.addEventListener('keyup', e => { state.keys[e.key.toLowerCase()] = false; });
@@ -2465,10 +3693,18 @@
         return;
       }
       if (e.button === 2) {
-        handleRightClick(w.wx, w.wy);
+        handleRightClick(w.wx, w.wy, mx, my);
         return;
       }
       if (e.button === 0) {
+        if (state.attackMoveMode) {
+          issueAttackMove(w.wx, w.wy);
+          state.attackMoveMode = false;
+          canvas.style.cursor = 'default';
+          refreshCommandPanel();
+          updateSelectionPanel();
+          return;
+        }
         if (state.buildMode) {
           const def = BUILDING_DEFS[state.buildMode];
           if (canPlaceBuilding(state.buildMode, w.wx, w.wy) && canAfford(state.playerFaction, def.cost)) {
@@ -2480,9 +3716,12 @@
               const nearest = state.units.find(u => u.faction === state.playerFaction && UNIT_DEFS[u.type].canBuild);
               if (nearest) builders = [nearest];
             }
-            builders.forEach(u => { u.order = 'build'; u.targetId = b.id; });
+            builders.forEach(u => { u.order = 'build'; u.targetId = b.id; u.path = []; });
             AudioFX.play('click');
-            state.buildMode = null;
+            // Hold Shift to place multiple walls/gates/buildings consecutively
+            if (!e.shiftKey || !canAfford(state.playerFaction, def.cost)) {
+              state.buildMode = null;
+            }
             updateTopBar();
             refreshCommandPanel();
           } else {
@@ -2513,21 +3752,40 @@
       }
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', e => {
       if (state.panDrag) { state.panDrag = null; return; }
       if (state.dragBox) {
         const { x0, y0, x1, y1 } = state.dragBox;
         state.dragBox = null;
         const dist = Math.hypot(x1 - x0, y1 - y0);
-        state.selectedIds.clear();
+        const shiftHeld = !!(e && e.shiftKey);
+        if (!shiftHeld) state.selectedIds.clear();
         if (dist < 8) {
-          // Single click selection
-          const w = screenToWorld(x1, y1);
-          const hitU = state.units.find(u => Math.hypot(u.x - w.wx, u.y - w.wy) < 1.15);
-          if (hitU) state.selectedIds.add(hitU.id);
-          else {
-            const hitB = state.buildings.find(b => Math.hypot(b.x - w.wx, b.y - w.wy) < BUILDING_DEFS[b.type].radius + 0.4);
-            if (hitB) state.selectedIds.add(hitB.id);
+          // Single click selection (Shift-click toggles, double-click selects all visible of same type)
+          const hitU = pickUnitAtScreen(x1, y1);
+          if (hitU) {
+            const now = performance.now();
+            if (!shiftHeld && hitU.faction === state.playerFaction && state.lastClick.entityId === hitU.id && now - state.lastClick.time < 360) {
+              for (const u of state.units) {
+                if (u.faction !== state.playerFaction || u.type !== hitU.type) continue;
+                const pos = worldToScreen(u.x, u.y, tileAt(u.x, u.y).elev);
+                if (pos.sx >= 0 && pos.sx <= canvas.width && pos.sy >= 0 && pos.sy <= canvas.height) {
+                  state.selectedIds.add(u.id);
+                }
+              }
+            } else if (shiftHeld && state.selectedIds.has(hitU.id)) {
+              state.selectedIds.delete(hitU.id);
+            } else {
+              state.selectedIds.add(hitU.id);
+            }
+            state.lastClick = { time: now, entityId: hitU.id };
+          } else {
+            const hitB = pickBuildingAtScreen(x1, y1);
+            if (hitB) {
+              if (shiftHeld && state.selectedIds.has(hitB.id)) state.selectedIds.delete(hitB.id);
+              else state.selectedIds.add(hitB.id);
+            }
+            state.lastClick = { time: 0, entityId: null };
           }
         } else {
           // Box select own units
@@ -2550,11 +3808,38 @@
       state.cam.zoom = Math.max(0.6, Math.min(1.85, state.cam.zoom - e.deltaY * 0.0008));
     }, { passive: false });
 
-    // Minimap Click-to-Jump
+    // Minimap Left-Click-to-Jump & Right-Click-to-Move
+    miniCanvas.addEventListener('contextmenu', e => e.preventDefault());
     miniCanvas.addEventListener('mousedown', e => {
       const rect = miniCanvas.getBoundingClientRect();
-      state.cam.x = ((e.clientX - rect.left) / rect.width) * MAP_SIZE;
-      state.cam.y = ((e.clientY - rect.top) / rect.height) * MAP_SIZE;
+      const wx = Math.max(1, Math.min(MAP_SIZE - 1, ((e.clientX - rect.left) / rect.width) * MAP_SIZE));
+      const wy = Math.max(1, Math.min(MAP_SIZE - 1, ((e.clientY - rect.top) / rect.height) * MAP_SIZE));
+      if (e.button === 2) {
+        if (state.attackMoveMode) {
+          issueAttackMove(wx, wy);
+          state.attackMoveMode = false;
+          canvas.style.cursor = 'default';
+          refreshCommandPanel();
+        } else {
+          const selUnits = state.units.filter(u => state.selectedIds.has(u.id) && u.faction === state.playerFaction);
+          if (selUnits.length > 0) {
+            AudioFX.play('click');
+            state.ripples.push({ x: wx, y: wy, life: 0.45, maxLife: 0.45, color: '#72f085' });
+            selUnits.forEach((u, idx) => {
+              const ang = (idx / Math.max(1, selUnits.length)) * Math.PI * 2;
+              const rad = selUnits.length > 1 ? 0.9 : 0;
+              const tx = Math.max(1, Math.min(MAP_SIZE - 1, wx + Math.cos(ang) * rad));
+              const ty = Math.max(1, Math.min(MAP_SIZE - 1, wy + Math.sin(ang) * rad));
+              u.order = 'move'; u.resumeAttackMove = false;
+              u.targetX = tx; u.targetY = ty; u.guardX = tx; u.guardY = ty;
+              u.targetId = null; u.path = []; u.repathTimer = 0;
+            });
+          }
+        }
+        return;
+      }
+      state.cam.x = wx;
+      state.cam.y = wy;
     });
 
     window.addEventListener('resize', resizeCanvas);
