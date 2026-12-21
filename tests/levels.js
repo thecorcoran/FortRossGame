@@ -1,0 +1,3 @@
+// How often would a computer player in the human seat win at each setting? node tests/levels.js [games]
+const D = require('../js/data.js'), E = require('../js/engine.js'), AI = require('../js/ai.js'), N = +process.argv[2] || 40;
+for (const level of [0, 1, 2]) { const o = {}; for (const h of D.ORDER) { let w = 0; for (let s = 1; s <= N; s++) { const G = E.newGame({ seed: s * 101, map: 'coast', human: h, level }); while (!G.over) { const p = G.order[G.cur]; E.startTurn(G, p); AI.turn(G, p); G.mail = []; E.fx.length = 0; E.endTurn(G); } if (E.ranking(G)[0].p === h) w++; } o[h] = Math.round(w / N * 100) + '%'; } console.log(['Fair weather', 'Coast weather', 'Winter storms'][level], o); }
